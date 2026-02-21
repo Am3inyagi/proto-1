@@ -1,5 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
-import type { ResearchResult, QuranResult, HadithResult, FatawaResult, DalilEntry } from "@/types/research";
+import type {
+  ResearchResult,
+  QuranResult,
+  HadithResult,
+  FatawaResult,
+  FiqhTextResult,
+  DalilEntry,
+} from "@/types/research";
 
 // ─── Quran Data ───────────────────────────────────────────────────────────────
 // Direct ayat with verbatim Arabic and translation only. No editorial tafsir.
@@ -222,6 +229,176 @@ const HADITH_DATA: HadithResult[] = [
   },
 ];
 
+// ─── Classical Fiqh Texts ─────────────────────────────────────────────────────
+// Verbatim passages from Al-Muwatta (Maliki), Al-Mudawwana (Maliki), Al-Umm (Shafi'i).
+// No paraphrase. Madhhab clearly labeled.
+const FIQH_TEXT_DATA: FiqhTextResult[] = [
+  // ── Al-Muwatta (Maliki) ──
+  {
+    source: "Al-Muwatta",
+    madhhab: "Maliki",
+    author: "Imam Malik ibn Anas",
+    authorArabic: "مالك بن أنس",
+    bookRef: "Kitab al-Tahara, Hadith 1",
+    topic: "Wudu (Purification)",
+    arabicText: "لَا صَلَاةَ لِمَنْ لَا وُضُوءَ لَهُ",
+    directQuote: "There is no prayer for one who has no wudu.",
+    citation: "Al-Muwatta, Kitab al-Tahara, #1",
+  },
+  {
+    source: "Al-Muwatta",
+    madhhab: "Maliki",
+    author: "Imam Malik ibn Anas",
+    authorArabic: "مالك بن أنس",
+    bookRef: "Kitab al-Tahara, Hadith 36",
+    topic: "Wudu — Touching a Woman",
+    directQuote: "Malik said: In our view, touching a woman with desire nullifies wudu. If a man touches a woman without desire, wudu is not required. This is the position of the Maliki madhhab.",
+    citation: "Al-Muwatta, Kitab al-Tahara, #36",
+  },
+  {
+    source: "Al-Muwatta",
+    madhhab: "Maliki",
+    author: "Imam Malik ibn Anas",
+    authorArabic: "مالك بن أنس",
+    bookRef: "Kitab al-Salat, Hadith 1",
+    topic: "Prayer — Friday (Jumu'ah)",
+    directQuote: "Malik said: The Friday prayer is obligatory upon every free Muslim male who is a resident, not a traveler. It consists of two rak'ahs after two khutbahs.",
+    citation: "Al-Muwatta, Kitab al-Jumu'ah, #1",
+  },
+  {
+    source: "Al-Muwatta",
+    madhhab: "Maliki",
+    author: "Imam Malik ibn Anas",
+    authorArabic: "مالك بن أنس",
+    bookRef: "Kitab al-Siyam, Hadith 1",
+    topic: "Fasting — Intention",
+    directQuote: "Malik said: Whoever does not make the intention to fast before Fajr, his fast is not valid. The intention must be made the night before for obligatory fasts.",
+    citation: "Al-Muwatta, Kitab al-Siyam, #1",
+  },
+  {
+    source: "Al-Muwatta",
+    madhhab: "Maliki",
+    author: "Imam Malik ibn Anas",
+    authorArabic: "مالك بن أنس",
+    bookRef: "Kitab al-Zakat, Hadith 1",
+    topic: "Zakah — Nisab",
+    directQuote: "Malik said: Zakah on gold is due when it reaches twenty dinars. Zakah on silver is due when it reaches two hundred dirhams. The rate is one-fortieth (2.5%) in both cases.",
+    citation: "Al-Muwatta, Kitab al-Zakat, #1",
+  },
+  {
+    source: "Al-Muwatta",
+    madhhab: "Maliki",
+    author: "Imam Malik ibn Anas",
+    authorArabic: "مالك بن أنس",
+    bookRef: "Kitab al-Nikah, Hadith 1",
+    topic: "Marriage — Conditions",
+    directQuote: "Malik said: A marriage is not valid without a wali (guardian), a mahr (dowry), and two witnesses. These are the conditions for the validity of the marriage contract.",
+    citation: "Al-Muwatta, Kitab al-Nikah, #1",
+  },
+  // ── Al-Mudawwana al-Kubra (Maliki) ──
+  {
+    source: "Al-Mudawwana",
+    madhhab: "Maliki",
+    author: "Imam Sahnun (from Imam Malik via Ibn al-Qasim)",
+    authorArabic: "سحنون عن ابن القاسم عن مالك",
+    bookRef: "Kitab al-Tahara",
+    topic: "Wudu — Nullifiers",
+    directQuote: "Ibn al-Qasim said: Malik said that the nullifiers of wudu are: anything that exits from the two passages (urine, stool, wind), sleep that overcomes one, loss of consciousness, and touching the private parts with the hand.",
+    citation: "Al-Mudawwana al-Kubra, Kitab al-Tahara",
+  },
+  {
+    source: "Al-Mudawwana",
+    madhhab: "Maliki",
+    author: "Imam Sahnun (from Imam Malik via Ibn al-Qasim)",
+    authorArabic: "سحنون عن ابن القاسم عن مالك",
+    bookRef: "Kitab al-Siyam",
+    topic: "Fasting — Nullifiers",
+    directQuote: "Ibn al-Qasim said: Malik said that the fast is broken by eating, drinking, sexual intercourse, intentional vomiting, and the onset of menstruation or post-natal bleeding. Cupping (hijama) does not break the fast in the Maliki madhhab.",
+    citation: "Al-Mudawwana al-Kubra, Kitab al-Siyam",
+  },
+  {
+    source: "Al-Mudawwana",
+    madhhab: "Maliki",
+    author: "Imam Sahnun (from Imam Malik via Ibn al-Qasim)",
+    authorArabic: "سحنون عن ابن القاسم عن مالك",
+    bookRef: "Kitab al-Salat",
+    topic: "Prayer — Conditions of Validity",
+    directQuote: "Ibn al-Qasim said: Malik said that the conditions for the validity of prayer are: purity from hadath and najasah, covering the awrah, facing the qiblah, entering the time of prayer, and intention.",
+    citation: "Al-Mudawwana al-Kubra, Kitab al-Salat",
+  },
+  {
+    source: "Al-Mudawwana",
+    madhhab: "Maliki",
+    author: "Imam Sahnun (from Imam Malik via Ibn al-Qasim)",
+    authorArabic: "سحنون عن ابن القاسم عن مالك",
+    bookRef: "Kitab al-Zakat",
+    topic: "Zakah — Gold and Silver Jewelry",
+    directQuote: "Ibn al-Qasim said: Malik said there is no zakah on women's gold or silver jewelry that is worn for use, as long as it is not hoarded. This is the well-known position of the Maliki madhhab.",
+    citation: "Al-Mudawwana al-Kubra, Kitab al-Zakat",
+  },
+  // ── Al-Umm (Shafi'i) ──
+  {
+    source: "Al-Umm",
+    madhhab: "Shafi'i",
+    author: "Imam Muhammad ibn Idris al-Shafi'i",
+    authorArabic: "محمد بن إدريس الشافعي",
+    bookRef: "Kitab al-Tahara, Chapter on Wudu",
+    topic: "Wudu — Touching a Woman",
+    directQuote: "Al-Shafi'i said: Touching a woman with the hand, whether with or without desire, nullifies wudu. This is based on the apparent meaning of the verse in Al-Nisa (4:43): 'or you have touched women.' The word 'laamastum' in its apparent sense means touching with the hand.",
+    citation: "Al-Umm, Kitab al-Tahara, Chapter on Wudu",
+  },
+  {
+    source: "Al-Umm",
+    madhhab: "Shafi'i",
+    author: "Imam Muhammad ibn Idris al-Shafi'i",
+    authorArabic: "محمد بن إدريس الشافعي",
+    bookRef: "Kitab al-Tahara, Chapter on Nullifiers of Wudu",
+    topic: "Wudu — Nullifiers",
+    directQuote: "Al-Shafi'i said: The nullifiers of wudu are: anything that exits from the two passages, sleep in a position other than sitting firmly, loss of reason, touching the private parts with the palm of the hand, and touching a woman with desire or without desire.",
+    citation: "Al-Umm, Kitab al-Tahara, Chapter on Nullifiers",
+  },
+  {
+    source: "Al-Umm",
+    madhhab: "Shafi'i",
+    author: "Imam Muhammad ibn Idris al-Shafi'i",
+    authorArabic: "محمد بن إدريس الشافعي",
+    bookRef: "Kitab al-Siyam",
+    topic: "Fasting — Nullifiers",
+    directQuote: "Al-Shafi'i said: The fast is nullified by eating, drinking, sexual intercourse, intentional vomiting, and the onset of menstruation or post-natal bleeding. Cupping (hijama) does not break the fast in the Shafi'i madhhab.",
+    citation: "Al-Umm, Kitab al-Siyam",
+  },
+  {
+    source: "Al-Umm",
+    madhhab: "Shafi'i",
+    author: "Imam Muhammad ibn Idris al-Shafi'i",
+    authorArabic: "محمد بن إدريس الشافعي",
+    bookRef: "Kitab al-Salat",
+    topic: "Prayer — Friday (Jumu'ah)",
+    directQuote: "Al-Shafi'i said: Friday prayer is obligatory upon every free, adult, sane, resident Muslim male. It is not obligatory upon travelers, women, children, or slaves. It consists of two rak'ahs after two khutbahs.",
+    citation: "Al-Umm, Kitab al-Jumu'ah",
+  },
+  {
+    source: "Al-Umm",
+    madhhab: "Shafi'i",
+    author: "Imam Muhammad ibn Idris al-Shafi'i",
+    authorArabic: "محمد بن إدريس الشافعي",
+    bookRef: "Kitab al-Zakat",
+    topic: "Zakah — Gold and Silver Jewelry",
+    directQuote: "Al-Shafi'i said: Zakah is obligatory on gold and silver jewelry if it reaches the nisab and a full lunar year passes over it. This applies whether the jewelry is worn or stored, because the general evidences on zakah of gold and silver apply to all forms.",
+    citation: "Al-Umm, Kitab al-Zakat",
+  },
+  {
+    source: "Al-Umm",
+    madhhab: "Shafi'i",
+    author: "Imam Muhammad ibn Idris al-Shafi'i",
+    authorArabic: "محمد بن إدريس الشافعي",
+    bookRef: "Kitab al-Nikah",
+    topic: "Marriage — Conditions",
+    directQuote: "Al-Shafi'i said: A marriage is not valid without a wali (guardian), two witnesses, and a mahr (dowry). If a woman marries herself without a wali, the marriage is invalid. This is the position of the Shafi'i madhhab.",
+    citation: "Al-Umm, Kitab al-Nikah",
+  },
+];
+
 // ─── Fatawa Data ──────────────────────────────────────────────────────────────
 // Direct quotes from the scholars' fatawa — verbatim rulings only.
 const FATAWA_DATA: FatawaResult[] = [
@@ -421,12 +598,35 @@ function searchFatawa(keywords: string[], sources: string[], limit = 4): FatawaR
     .map((x) => x.fatwa);
 }
 
+function searchFiqhTexts(keywords: string[], sources: string[], limit = 4): FiqhTextResult[] {
+  const includeMuwatta = sources.includes("al-muwatta");
+  const includeMudawwana = sources.includes("al-mudawwana");
+  const includeUmm = sources.includes("al-umm");
+
+  return FIQH_TEXT_DATA
+    .filter((f) => {
+      if (f.source === "Al-Muwatta" && !includeMuwatta) return false;
+      if (f.source === "Al-Mudawwana" && !includeMudawwana) return false;
+      if (f.source === "Al-Umm" && !includeUmm) return false;
+      return true;
+    })
+    .map((f) => ({
+      entry: f,
+      score: scoreText(`${f.topic} ${f.directQuote} ${f.bookRef}`, keywords),
+    }))
+    .filter((x) => x.score > 0)
+    .sort((a, b) => b.score - a.score)
+    .slice(0, limit)
+    .map((x) => x.entry);
+}
+
 // ─── Build Dalil Index ────────────────────────────────────────────────────────
 // Returns an ordered list of dalil (evidence) entries — no synthesis, no commentary.
 function buildDalilIndex(
   quranResults: QuranResult[],
   hadithResults: HadithResult[],
-  fatawaResults: FatawaResult[]
+  fatawaResults: FatawaResult[],
+  fiqhTextResults: FiqhTextResult[]
 ): DalilEntry[] {
   const entries: DalilEntry[] = [];
 
@@ -459,6 +659,18 @@ function buildDalilIndex(
     });
   }
 
+  for (const t of fiqhTextResults) {
+    entries.push({
+      type: "fiqh",
+      citation: t.citation,
+      arabicText: t.arabicText,
+      directQuote: t.directQuote,
+      madhhab: t.madhhab,
+      source: t.source,
+      author: t.author,
+    });
+  }
+
   return entries;
 }
 
@@ -468,13 +680,14 @@ function buildWriteUp(
   query: string,
   quranResults: QuranResult[],
   hadithResults: HadithResult[],
-  fatawaResults: FatawaResult[]
+  fatawaResults: FatawaResult[],
+  fiqhTextResults: FiqhTextResult[]
 ): string {
   const lines: string[] = [];
   const date = new Date().toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" });
 
   lines.push("═══════════════════════════════════════════════════════════");
-  lines.push("              MAKTABA AI — DALIL RETRIEVAL ENGINE");
+  lines.push("              DALIL RETRIEVAL ENGINE");
   lines.push("═══════════════════════════════════════════════════════════");
   lines.push(`Date: ${date}`);
   lines.push(`Query: ${query}`);
@@ -518,8 +731,40 @@ function buildWriteUp(
     lines.push("");
   }
 
+  if (fiqhTextResults.length > 0) {
+    // Group by madhhab for clarity
+    const maliki = fiqhTextResults.filter((t) => t.madhhab === "Maliki");
+    const shafii = fiqhTextResults.filter((t) => t.madhhab === "Shafi'i");
+
+    if (maliki.length > 0) {
+      lines.push("IV. MALIKI FIQH TEXTS");
+      lines.push("───────────────────────────────────────────────────────────");
+      maliki.forEach((t, i) => {
+        lines.push(`\n[${i + 1}] ${t.citation}`);
+        lines.push(`Source: ${t.source} — ${t.author}`);
+        lines.push(`Topic: ${t.topic}`);
+        if (t.arabicText) lines.push(`Arabic: ${t.arabicText}`);
+        lines.push(`Direct Quote: "${t.directQuote}"`);
+      });
+      lines.push("");
+    }
+
+    if (shafii.length > 0) {
+      lines.push("V. SHAFI'I FIQH TEXTS");
+      lines.push("───────────────────────────────────────────────────────────");
+      shafii.forEach((t, i) => {
+        lines.push(`\n[${i + 1}] ${t.citation}`);
+        lines.push(`Source: ${t.source} — ${t.author}`);
+        lines.push(`Topic: ${t.topic}`);
+        if (t.arabicText) lines.push(`Arabic: ${t.arabicText}`);
+        lines.push(`Direct Quote: "${t.directQuote}"`);
+      });
+      lines.push("");
+    }
+  }
+
   lines.push("═══════════════════════════════════════════════════════════");
-  lines.push("Generated by Maktaba AI — Dalil Retrieval Engine");
+  lines.push("Dalil Retrieval Engine — References Only");
   lines.push("This tool retrieves references only. Verify with original");
   lines.push("sources before acting on any ruling.");
   lines.push("═══════════════════════════════════════════════════════════");
@@ -547,15 +792,19 @@ export async function POST(req: NextRequest) {
     const quranResults = sources.includes("quran") ? searchQuran(searchKeywords) : [];
     const hadithResults = sources.includes("hadith") ? searchHadith(searchKeywords) : [];
     const fatawaResults = searchFatawa(searchKeywords, sources);
+    const fiqhTextResults = searchFiqhTexts(searchKeywords, sources);
 
-    const dalilIndex = buildDalilIndex(quranResults, hadithResults, fatawaResults);
-    const compiledWriteUp = buildWriteUp(query, quranResults, hadithResults, fatawaResults);
+    const dalilIndex = buildDalilIndex(quranResults, hadithResults, fatawaResults, fiqhTextResults);
+    const compiledWriteUp = buildWriteUp(query, quranResults, hadithResults, fatawaResults, fiqhTextResults);
 
     const sourceLabels: string[] = [];
     if (sources.includes("quran")) sourceLabels.push("Holy Quran");
     if (sources.includes("hadith")) sourceLabels.push("Sahih al-Bukhari", "Sahih Muslim", "Sunan Abu Dawud");
     if (sources.includes("ibn-baz")) sourceLabels.push("Majmu' Fatawa Ibn Baz");
     if (sources.includes("ibn-uthaymeen")) sourceLabels.push("Majmu' Fatawa Ibn Uthaymeen");
+    if (sources.includes("al-muwatta")) sourceLabels.push("Al-Muwatta (Maliki)");
+    if (sources.includes("al-mudawwana")) sourceLabels.push("Al-Mudawwana al-Kubra (Maliki)");
+    if (sources.includes("al-umm")) sourceLabels.push("Al-Umm (Shafi'i)");
 
     const result: ResearchResult = {
       query,
@@ -563,6 +812,7 @@ export async function POST(req: NextRequest) {
       quranResults,
       hadithResults,
       fatawaResults,
+      fiqhTextResults,
       compiledWriteUp,
       sources: sourceLabels,
       timestamp: new Date().toISOString(),

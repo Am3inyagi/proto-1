@@ -19,6 +19,28 @@ export interface HadithResult {
   citation: string; // e.g. "Sahih al-Bukhari #8"
 }
 
+/** Classical fiqh text entry — Maliki or Shafi'i madhhab */
+export interface FiqhTextResult {
+  /** The classical text this entry is from */
+  source: "Al-Muwatta" | "Al-Mudawwana" | "Al-Umm";
+  /** The madhhab this source belongs to */
+  madhhab: "Maliki" | "Shafi'i";
+  /** Author of the text */
+  author: string;
+  /** Author name in Arabic */
+  authorArabic: string;
+  /** Book/chapter reference */
+  bookRef: string;
+  /** The topic or chapter heading */
+  topic: string;
+  /** Arabic text of the passage */
+  arabicText?: string;
+  /** Verbatim translation of the passage */
+  directQuote: string;
+  /** Full citation string */
+  citation: string; // e.g. "Al-Muwatta, Kitab al-Tahara, #1"
+}
+
 export interface FatawaResult {
   scholar: "Ibn Baz" | "Ibn Uthaymeen";
   scholarArabic: string;
@@ -33,13 +55,16 @@ export interface FatawaResult {
 
 /** A single dalil (evidence) entry in the index */
 export interface DalilEntry {
-  type: "quran" | "hadith" | "fatwa";
+  type: "quran" | "hadith" | "fatwa" | "fiqh";
   citation: string;
   arabicText?: string;
   directQuote: string;
-  narrator?: string; // for hadith
-  grade?: string;    // for hadith
-  scholar?: string;  // for fatwa
+  narrator?: string;  // for hadith
+  grade?: string;     // for hadith
+  scholar?: string;   // for fatwa
+  madhhab?: string;   // for fiqh texts
+  source?: string;    // for fiqh texts (Al-Muwatta, Al-Umm, etc.)
+  author?: string;    // for fiqh texts
 }
 
 export interface ResearchResult {
@@ -49,6 +74,7 @@ export interface ResearchResult {
   quranResults: QuranResult[];
   hadithResults: HadithResult[];
   fatawaResults: FatawaResult[];
+  fiqhTextResults: FiqhTextResult[];
   compiledWriteUp: string;
   sources: string[];
   timestamp: string;

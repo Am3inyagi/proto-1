@@ -8,7 +8,7 @@ interface Props {
   query: string;
 }
 
-type Tab = "dalil" | "quran" | "hadith" | "fatawa" | "writeup";
+type Tab = "dalil" | "quran" | "hadith" | "fatawa" | "fiqh" | "writeup";
 
 export default function ResearchResults({ result, query }: Props) {
   const [activeTab, setActiveTab] = useState<Tab>("dalil");
@@ -19,6 +19,7 @@ export default function ResearchResults({ result, query }: Props) {
     { id: "quran", label: "Quran", icon: "📖", count: result.quranResults.length },
     { id: "hadith", label: "Hadith", icon: "📜", count: result.hadithResults.length },
     { id: "fatawa", label: "Fatawa", icon: "⚖️", count: result.fatawaResults.length },
+    { id: "fiqh", label: "Fiqh Texts", icon: "📚", count: result.fiqhTextResults.length },
     { id: "writeup", label: "Export", icon: "↓" },
   ];
 
@@ -38,10 +39,20 @@ export default function ResearchResults({ result, query }: Props) {
     URL.revokeObjectURL(url);
   };
 
-  const typeLabel = (type: string) => {
+  const typeLabel = (type: string, madhhab?: string) => {
     if (type === "quran") return { label: "Quran", color: "bg-teal-950/60 text-teal-400 border-teal-800/40" };
     if (type === "hadith") return { label: "Hadith", color: "bg-amber-950/60 text-amber-400 border-amber-800/40" };
-    return { label: "Fatwa", color: "bg-blue-950/60 text-blue-400 border-blue-800/40" };
+    if (type === "fiqh") {
+      if (madhhab === "Maliki") return { label: "Maliki", color: "bg-green-950/60 text-green-400 border-green-800/40" };
+      if (madhhab === "Shafi'i") return { label: "Shafi'i", color: "bg-blue-950/60 text-blue-400 border-blue-800/40" };
+    }
+    return { label: "Fatwa", color: "bg-purple-950/60 text-purple-400 border-purple-800/40" };
+  };
+
+  const madhhabBadge = (madhhab: string) => {
+    if (madhhab === "Maliki") return "bg-green-950/50 text-green-400 border-green-800/40";
+    if (madhhab === "Shafi'i") return "bg-blue-950/50 text-blue-400 border-blue-800/40";
+    return "bg-emerald-950/50 text-emerald-400 border-emerald-800/40";
   };
 
   return (
@@ -110,7 +121,7 @@ export default function ResearchResults({ result, query }: Props) {
               </p>
             ) : (
               result.dalilIndex.map((entry, i) => {
-                const { label, color } = typeLabel(entry.type);
+                const { label, color } = typeLabel(entry.type, entry.madhhab);
                 return (
                   <div key={i} className="p-4 rounded-xl bg-emerald-950/30 border border-emerald-900/40">
                     <div className="flex items-center gap-2 mb-2 flex-wrap">
@@ -132,6 +143,9 @@ export default function ResearchResults({ result, query }: Props) {
                       {entry.scholar && (
                         <span className="text-xs text-emerald-600">{entry.scholar}</span>
                       )}
+                      {entry.source && (
+                        <span className="text-xs text-emerald-600 italic">{entry.source}</span>
+                      )}
                     </div>
                     {entry.arabicText && (
                       <p className="font-arabic text-lg text-emerald-200 mb-2 text-right leading-loose">
@@ -143,6 +157,9 @@ export default function ResearchResults({ result, query }: Props) {
                     </p>
                     {entry.narrator && (
                       <p className="text-xs text-emerald-600 mt-1">Narrated by: {entry.narrator}</p>
+                    )}
+                    {entry.author && (
+                      <p className="text-xs text-emerald-600 mt-1">{entry.author}</p>
                     )}
                   </div>
                 );
@@ -262,6 +279,60 @@ export default function ResearchResults({ result, query }: Props) {
                   </div>
                 </div>
               ))
+            )}
+          </div>
+        )}
+
+        {/* ── Fiqh Texts Tab ── */}
+        {activeTab === "fiqh" && (
+          <div className="space-y-4">
+            <p className="text-xs text-emerald-600 leading-relaxed mb-2">
+              Classical fiqh texts — Maliki and Shafi&apos;i madhhab positions clearly separated.
+            </p>
+            {result.fiqhTextResults.length === 0 ? (
+              <p className="text-emerald-600 text-sm text-center py-8">
+                No fiqh text entries found. Select Al-Muwatta, Al-Mudawwana, or Al-Umm as sources.
+              </p>
+            ) : (
+              <>
+                {/* Group by madhhab */}
+                {(["Maliki", "Shafi'i"] as const).map((madhhab) => {
+                  const entries = result.fiqhTextResults.filter((t) => t.madhhab === madhhab);
+                  if (entries.length === 0) return null;
+                  return (
+                    <div key={madhhab}>
+                      <div className={`flex items-center gap-2 mb-3 px-3 py-2 rounded-lg border ${madhhabBadge(madhhab)}`}>
+                        <span className="font-semibold text-sm">{madhhab} Madhhab</span>
+                        <span className="text-xs opacity-70">
+                          {madhhab === "Maliki" ? "— Imam Malik ibn Anas" : "— Imam al-Shafi'i"}
+                        </span>
+                      </div>
+                      <div className="space-y-3 mb-6">
+                        {entries.map((entry, i) => (
+                          <div key={i} className="p-4 rounded-xl bg-emerald-950/30 border border-emerald-900/40">
+                            <div className="flex items-center gap-2 mb-2 flex-wrap">
+                              <span className={`text-xs px-2 py-0.5 rounded-full border font-medium ${madhhabBadge(madhhab)}`}>
+                                {entry.source}
+                              </span>
+                              <span className="text-xs text-emerald-500 font-mono">{entry.citation}</span>
+                            </div>
+                            <p className="text-xs text-emerald-700 uppercase tracking-wider mb-1">{entry.topic}</p>
+                            {entry.arabicText && (
+                              <p className="font-arabic text-lg text-emerald-200 mb-2 text-right leading-loose">
+                                {entry.arabicText}
+                              </p>
+                            )}
+                            <p className="text-emerald-300/80 text-sm leading-relaxed italic">
+                              &ldquo;{entry.directQuote}&rdquo;
+                            </p>
+                            <p className="text-xs text-emerald-700 mt-2">{entry.author}</p>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  );
+                })}
+              </>
             )}
           </div>
         )}
