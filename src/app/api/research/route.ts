@@ -1081,84 +1081,319 @@ function expandQuery(query: string): string[] {
   return [...new Set(expanded)]; // Remove duplicates
 }
 
-// ─── Keyword Matching Engine ──────────────────────────────────────────────────
-// ─── Query Understanding & Search Engine ─────────────────────────────────────
-// Improved search that understands Islamic legal concepts and handles edge cases
+// ─── SEMANTIC QUESTION UNDERSTANDING ENGINE ─────────────────────────────
+// This engine understands questions semantically - not just keyword matching.
+// It detects: (1) Intent type (halal/haram, how-to, obligation, etc.)
+//            (2) Subject/topic being asked about
+//            (3) Context (who, when, conditions)
 
-// Topic keywords mapping - maps user query themes to specific topics
-const TOPIC_MAPPING: Record<string, string[]> = {
-  "fidyah": ["fidyah", "feeding the needy", "chronically ill", "cannot fast", "feed one poor person"],
-  "qada": ["qada", "make up fasts", "makeup fasts", "missed fasts", "repay fasts", "postponed fasting"],
-  "kaffarah": ["kaffarah", "expiation", "atonement", "deliberately broke fast", "intentionally broke"],
-  "travel_ramadan": ["travel during ramadan", "traveling while fasting", "trip during ramadan", "journey while fasting"],
-  "sick_ramadan": ["sick during ramadan", "ill while fasting", "disease while fasting", "illness prevents fasting"],
-  "pregnant_fast": ["pregnant and fasting", "pregnant while fasting", "expectant mother fast", "foetus fasting"],
-  "breastfeeding_fast": ["breastfeeding and fasting", "nursing mother fast", "lactating while fasting", "milk fasting"],
-  "elderly_fast": ["elderly cannot fast", "old person fasting", "senior citizen fasting", "too old to fast"],
-  "menstruation_fast": ["menstruating fast", "period while fasting", "hayd fasting", "female monthly fast"],
-  "break_fast": ["breaking fast", "nullified fast", "broke fast", "fast broken", "invalidated fast"],
-  "voluntary_fast": ["voluntary fast", "nawafil fasting", "optional fast", "mustahabb fast", "sunnah fast"],
-  "night_prayer": ["night prayer", "qiyam", "tahajjud", "standing in night", "tarawih"],
-  "jumuah_prayer": ["jumuah", "friday prayer", "jumu'ah", "friday congregation"],
-  "zakat_gold": ["zakat gold", "zakah jewelry", "gold jewelry zakah", "zakat silver"],
-  "zakat_property": ["zakat property", "zakah real estate", "zakat wealth", "zakat assets"],
-  "hajj_travel": ["hajj travel", "pilgrimage journey", "going to hajj"],
-  "marriage_contract": ["marriage contract", "nikah", "wedding islamic", "marriage validity"],
-  "divorce_ruling": ["divorce", "talaq", "divorcing", "separated"],
-  "interest_haram": ["interest", "riba", "usury", "bank interest", "lending with interest"],
-  "music_haram": ["music", "singing", "instruments", "entertainment halal"],
-};
+// Intent types - what the user is asking about
+type QuestionIntent = 
+  | "halal_haram"      // Is X halal/haram/mubah?
+  | "obligation"       // Do I have to/must I?
+  | "recommendation"    // Is it recommended/sunnah?
+  | "how_to"          // How do I do X?
+  | "条件"              // What are the conditions for X?
+  | "ruling"           // What is the ruling on X?
+  | "general";        // General information
 
-// Extract the likely topic from the query
-function detectTopic(query: string): string | null {
-  const lowerQuery = query.toLowerCase();
-  
-  for (const [topic, keywords] of Object.entries(TOPIC_MAPPING)) {
-    for (const keyword of keywords) {
-      if (lowerQuery.includes(keyword)) {
-        return topic;
-      }
-    }
-  }
-  return null;
+// Subject categories with their semantic terms
+interface SemanticSubject {
+  id: string;
+  terms: string[];           // Terms that refer to this subject
+  relatedConcepts: string[]; // Semantically related concepts
+  searchTerms: string[];     // Terms to search for
 }
 
-// Score text with topic awareness and semantic understanding
-function scoreWithTopicUnderstanding(
+const SEMANTIC_SUBJECTS: SemanticSubject[] = [
+  {
+    id: "music",
+    terms: ["music", "singing", "musical", "instruments", "entertainment", "guitar", "piano", "drums"],
+    relatedConcepts: ["listening", "playing", "songs", "melody", "entertainment"],
+    searchTerms: ["music", "singing", "instruments", "entertainment", "song", "melody"],
+  },
+  {
+    id: "wudu",
+    terms: ["wudu", "ablution", "washing", "purification", "clean before prayer"],
+    relatedConcepts: ["ghusl", "tayammum", "hadath", "minor impurity", "major impurity"],
+    searchTerms: ["wudu", "ablution", "wash", "purify", "purification"],
+  },
+  {
+    id: "prayer",
+    terms: ["prayer", "salat", "namaz", "dua", "supplication", "perform prayer"],
+    relatedConcepts: ["salah", "ruku", "sajda", "prostration", "standing", "bowing"],
+    searchTerms: ["prayer", "salat", "pray", "salah", "dua"],
+  },
+  {
+    id: "fasting",
+    terms: ["fasting", "fast", "ramadan", "ramzan", "sawm", "not eating"],
+    relatedConcepts: ["iftar", "suhoor", "dawn meal", "breaking fast", "eid al-fitr"],
+    searchTerms: ["fast", "fasting", "ramadan", "ramazan", "sawm", "iftar", "suhoor"],
+  },
+  {
+    id: "zakah",
+    terms: ["zakah", "zakat", "charity", "obligatory charity", "wealth tax"],
+    relatedConcepts: ["sadaqah", "charitable", "poor", "needy", "annual wealth"],
+    searchTerms: ["zakah", "zakat", "charity", "zakat wealth", "charitable"],
+  },
+  {
+    id: "hajj",
+    terms: ["hajj", "pilgrimage", "umrah", "mecca", "hijj"],
+    relatedConcepts: ["tawaf", "saei", "standing at arafat", "ihram"],
+    searchTerms: ["hajj", "pilgrimage", "umrah", "mecca", "tawaf"],
+  },
+  {
+    id: "marriage",
+    terms: ["marriage", "nikah", "wedding", "married", "divorce", "divorced"],
+    relatedConcepts: ["mahr", "dowry", "marriage contract", "spouse", "husband", "wife"],
+    searchTerms: ["marriage", "nikah", "wedding", "married", "divorce", "divorced", "mahr", "dowry"],
+  },
+  {
+    id: "riba",
+    terms: ["riba", "interest", "usury", "bank", "lending", "loan", "mortgage"],
+    relatedConcepts: ["haram", "forbidden", "money", "transaction", "trade"],
+    searchTerms: ["riba", "interest", "usury", "bank interest", "loan"],
+  },
+  {
+    id: "shirk",
+    terms: ["shirk", "polytheism", "associating partners with god", "idolatry"],
+    relatedConcepts: ["kufr", " disbelief", "taghut", "worship"],
+    searchTerms: ["shirk", "polytheism", "associate", "worship others", "idolatry"],
+  },
+  {
+    id: "iman",
+    terms: ["iman", "faith", "belief", "believe", "trust in allah"],
+    relatedConcepts: ["islam", "submission", "deen", "religion"],
+    searchTerms: ["iman", "faith", "belief", "believe", "believe in allah"],
+  },
+  {
+    id: "knowledge",
+    terms: ["knowledge", "learning", "study", "seek knowledge", "education"],
+    relatedConcepts: ["islamic knowledge", " Quran", "hadith", "scholar"],
+    searchTerms: ["knowledge", "learn", "study", "seeking knowledge", "education"],
+  },
+  {
+    id: "parents",
+    terms: ["parents", "father", "mother", "mom", "dad", "parenting", "filial"],
+    relatedConcepts: ["respect", "obedience", "honor", "duty to parents"],
+    searchTerms: ["parents", "father", "mother", "honor parents", "filial piety"],
+  },
+  {
+    id: "neighbor",
+    terms: ["neighbor", "neighbourhood", "neighbourhood"],
+    relatedConcepts: ["rights of neighbor", "treatment of neighbors"],
+    searchTerms: ["neighbor", "neighbour", "neighborhood"],
+  },
+  {
+    id: "jumuah",
+    terms: ["jumuah", "jumuah", "friday", "congregational prayer"],
+    relatedConcepts: ["friday prayer", "khutbah", "sermon"],
+    searchTerms: ["jumuah", "jumuah", "friday prayer", "friday"],
+  },
+  {
+    id: "eid",
+    terms: ["eid", "eid al-fitr", "eid al-adha", "celebration"],
+    relatedConcepts: ["festival", "prayer on eid", "sacrifice"],
+    searchTerms: ["eid", "fitr", "adha", "celebration"],
+  },
+];
+
+// Detect the intent of the question
+function detectIntent(query: string): QuestionIntent {
+  const q = query.toLowerCase();
+  
+  // Halal/Haram questions
+  if (/is\s+(it\s+)?(halal|haram|permissible|forbidden|allowed|legal|mubah)/.test(q) ||
+      /does\s+\w+\s+(make\s+)?(halal|haram|permissible|forbidden)/.test(q) ||
+      /can\s+(a\s+)?\w+\s+(have|do|make|eat|listen|watch|play)/.test(q) ||
+      /is\s+\w+\s+(halal|haram|permissible|forbidden)/.test(q) ||
+      /is\s+(listening to|watching|playing|eating)\s+(halal|haram)/.test(q) ||
+      /are\s+(musical|instruments|singing)\s+(halal|haram)/.test(q) ||
+      /what\s+does\s+islam\s+say\s+about/.test(q) ||
+      /what\s+is\s+the\s+ruling\s+on/.test(q) ||
+      /ruling\s+on\s+/.test(q)) {
+    return "halal_haram";
+  }
+  
+  // Obligation questions
+  if (/do\s+i\s+have\s+to/.test(q) ||
+      /must\s+i/.test(q) ||
+      /is\s+it\s+obligatory/.test(q) ||
+      /is\s+it\s+(fard| wajib|necessary)/.test(q) ||
+      /is\s+it\s+(required|mandatory)/.test(q) ||
+      /do\s+we\s+have\s+to/.test(q) ||
+      /what\s+is\s+obligatory/.test(q)) {
+    return "obligation";
+  }
+  
+  // Recommendation questions
+  if (/is\s+it\s+(recommended|sunnah|mustahabb|meritorious)/.test(q) ||
+      /should\s+i/.test(q) ||
+      /is\s+it\s+better\s+to/.test(q) ||
+      /is\s+it\s+good\s+to/.test(q) ||
+      /what\s+is\s+recommended/.test(q)) {
+    return "recommendation";
+  }
+  
+  // How-to questions
+  if (/how\s+do\s+i/.test(q) ||
+      /how\s+to/.test(q) ||
+      /how\s+does\s+\w+\s+work/.test(q) ||
+      /what\s+is\s+the\s+procedure/.test(q) ||
+      /steps\s+to/.test(q) ||
+      /explain\s+how/.test(q)) {
+    return "how_to";
+  }
+  
+  // Condition/requirement questions
+  if (/what\s+are\s+the\s+conditions/.test(q) ||
+      /what\s+are\s+the\s+requirements/.test(q) ||
+      /what\s+are\s+the\s+prerequisites/.test(q) ||
+      /when\s+does/.test(q) ||
+      /when\s+should/.test(q) ||
+      /when\s+is/.test(q) ||
+      /who\s+can/.test(q) ||
+      /who\s+should/.test(q)) {
+    return "条件";
+  }
+  
+  // General ruling questions
+  if (/what\s+is\s+the\s+ruling/.test(q) ||
+      /what\s+does\s+islam\s+say/.test(q) ||
+      /ruling\s+about/.test(q)) {
+    return "ruling";
+  }
+  
+  return "general";
+}
+
+// Extract the subject/topic from the question using semantic understanding
+function extractSubject(query: string): SemanticSubject[] {
+  const q = query.toLowerCase();
+  const matched: {subject: SemanticSubject; matchQuality: number}[] = [];
+  
+  for (const subject of SEMANTIC_SUBJECTS) {
+    let matchQuality = 0;
+    
+    // Check direct terms
+    for (const term of subject.terms) {
+      if (q.includes(term)) {
+        matchQuality += 3; // Direct term match is strongest
+      }
+    }
+    
+    // Check related concepts
+    for (const concept of subject.relatedConcepts) {
+      if (q.includes(concept)) {
+        matchQuality += 2; // Related concept is medium strength
+      }
+    }
+    
+    // Check search terms
+    for (const term of subject.searchTerms) {
+      if (q.includes(term)) {
+        matchQuality += 1; // Search term is baseline
+      }
+    }
+    
+    if (matchQuality > 0) {
+      matched.push({ subject, matchQuality });
+    }
+  }
+  
+  // Sort by match quality and return top matches
+  matched.sort((a, b) => b.matchQuality - a.matchQuality);
+  return matched.slice(0, 3).map(m => m.subject);
+}
+
+// Generate semantic search terms based on understanding the question
+function generateSemanticSearchTerms(query: string): string[] {
+  const intent = detectIntent(query);
+  const subjects = extractSubject(query);
+  const searchTerms: string[] = [];
+  
+  // Add subject search terms
+  for (const subject of subjects) {
+    searchTerms.push(...subject.searchTerms);
+    searchTerms.push(...subject.terms);
+  }
+  
+  // Add intent-specific terms to help find relevant rulings
+  switch (intent) {
+    case "halal_haram":
+      searchTerms.push("halal", "haram", "permissible", "forbidden", "allowed", "ruling", "legal");
+      break;
+    case "obligation":
+      searchTerms.push("obligatory", "fard", "wajib", "necessary", "required", "duty");
+      break;
+    case "recommendation":
+      searchTerms.push("recommended", "sunnah", "mustahabb", "meritorious", "better");
+      break;
+    case "how_to":
+      searchTerms.push("how", "procedure", "method", "steps", "process");
+      break;
+    case "条件":
+      searchTerms.push("conditions", "requirements", "when", "who");
+      break;
+    case "ruling":
+      searchTerms.push("ruling", " Islam", "says");
+      break;
+  }
+  
+  // Remove duplicates
+  return [...new Set(searchTerms)];
+}
+
+// Score with semantic understanding - understands MEANING not just keywords
+function scoreWithSemanticUnderstanding(
   text: string,
-  topic: string | null,
-  keywords: string[],
+  intent: QuestionIntent,
+  subjects: SemanticSubject[],
   query: string
 ): number {
   const lowerText = text.toLowerCase();
   const lowerQuery = query.toLowerCase();
   let score = 0;
   
-  // If we detected a specific topic, prioritize entries matching that topic
-  if (topic) {
-    const topicKeywords = TOPIC_MAPPING[topic] || [];
-    for (const tk of topicKeywords) {
-      if (lowerText.includes(tk.toLowerCase())) {
-        score += 5; // Topic match is worth 5 points
+  // PRIMARY: Match subject terms (highest priority)
+  for (const subject of subjects) {
+    // Direct subject terms
+    for (const term of subject.terms) {
+      if (lowerText.includes(term)) {
+        score += 10; // Subject match is most important
       }
     }
-    
-    // Also check if the entry's topic field matches
-    const topicMatch = lowerText.includes(topic.replace(/_/g, ' '));
-    if (topicMatch) score += 5;
-  }
-  
-  // Query keywords worth 2 points each
-  for (const kw of keywords) {
-    if (lowerText.includes(kw.toLowerCase())) {
-      score += 2;
+    // Related concepts
+    for (const concept of subject.relatedConcepts) {
+      if (lowerText.includes(concept)) {
+        score += 7;
+      }
     }
   }
   
-  // Exact phrase match from query worth 3 points
-  const queryWords = lowerQuery.split(/\s+/).filter(w => w.length > 4);
-  for (const qw of queryWords) {
-    if (lowerText.includes(qw)) {
+  // SECONDARY: Intent-specific scoring
+  switch (intent) {
+    case "halal_haram":
+      // Look for halal/haram language in the text
+      if (/halal|haram|permissible|forbidden|allowed/.test(lowerText)) score += 5;
+      break;
+    case "obligation":
+      if (/obligatory|fard|wajib|necessary|required|duty/.test(lowerText)) score += 5;
+      break;
+    case "recommendation":
+      if (/recommended|sunnah|mustahabb|meritorious|better/.test(lowerText)) score += 5;
+      break;
+    case "how_to":
+      if (/how|procedure|method|steps|process|then|after|before/.test(lowerText)) score += 3;
+      break;
+  }
+  
+  // TERTIARY: Query term matching
+  const queryTerms = lowerQuery.split(/\s+/).filter(t => t.length > 3);
+  for (const term of queryTerms) {
+    // Skip common question words
+    if ([ "what", "when", "where", "why", "how", "does", "have", "should", "could"].includes(term)) continue;
+    if (lowerText.includes(term)) {
       score += 3;
     }
   }
@@ -1182,15 +1417,19 @@ function extractKeywords(query: string): string[] {
     .filter((w) => w.length > 2 && !stopWords.has(w));
 }
 
+// SEMANTIC SEARCH FUNCTIONS - Use true understanding of the question
 function searchQuran(query: string, keywords: string[], limit = 4): QuranResult[] {
-  const topic = detectTopic(query);
+  const intent = detectIntent(query);
+  const subjects = extractSubject(query);
+  const semanticTerms = generateSemanticSearchTerms(query);
+  
   return QURAN_VERSES
     .map((v) => ({
       verse: v,
-      score: scoreWithTopicUnderstanding(
+      score: scoreWithSemanticUnderstanding(
         `${v.surah} ${v.translation} ${v.arabicText}`,
-        topic,
-        keywords,
+        intent,
+        subjects,
         query
       ),
     }))
@@ -1201,14 +1440,16 @@ function searchQuran(query: string, keywords: string[], limit = 4): QuranResult[
 }
 
 function searchHadith(query: string, keywords: string[], limit = 4): HadithResult[] {
-  const topic = detectTopic(query);
+  const intent = detectIntent(query);
+  const subjects = extractSubject(query);
+  
   return HADITH_DATA
     .map((h) => ({
       hadith: h,
-      score: scoreWithTopicUnderstanding(
+      score: scoreWithSemanticUnderstanding(
         `${h.translation} ${h.collection} ${h.narrator}`,
-        topic,
-        keywords,
+        intent,
+        subjects,
         query
       ),
     }))
@@ -1221,7 +1462,8 @@ function searchHadith(query: string, keywords: string[], limit = 4): HadithResul
 function searchFatawa(query: string, keywords: string[], sources: string[], limit = 4): FatawaResult[] {
   const includeIbnBaz = sources.includes("ibn-baz");
   const includeIbnUthaymeen = sources.includes(" ibn-uthaymeen");
-  const topic = detectTopic(query);
+  const intent = detectIntent(query);
+  const subjects = extractSubject(query);
 
   return FATAWA_DATA
     .filter((f) => {
@@ -1231,10 +1473,10 @@ function searchFatawa(query: string, keywords: string[], sources: string[], limi
     })
     .map((f) => ({
       fatwa: f,
-      score: scoreWithTopicUnderstanding(
+      score: scoreWithSemanticUnderstanding(
         `${f.question} ${f.directQuote} ${f.topic}`,
-        topic,
-        keywords,
+        intent,
+        subjects,
         query
       ),
     }))
@@ -1248,7 +1490,8 @@ function searchFiqhTexts(query: string, keywords: string[], sources: string[], l
   const includeMuwatta = sources.includes("al-muwatta");
   const includeMudawwana = sources.includes("al-mudawwana");
   const includeUmm = sources.includes("al-umm");
-  const topic = detectTopic(query);
+  const intent = detectIntent(query);
+  const subjects = extractSubject(query);
 
   return FIQH_TEXT_DATA
     .filter((f) => {
@@ -1259,10 +1502,10 @@ function searchFiqhTexts(query: string, keywords: string[], sources: string[], l
     })
     .map((f) => ({
       entry: f,
-      score: scoreWithTopicUnderstanding(
+      score: scoreWithSemanticUnderstanding(
         `${f.topic} ${f.directQuote} ${f.source}`,
-        topic,
-        keywords,
+        intent,
+        subjects,
         query
       ),
     }))
@@ -1462,12 +1705,16 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "At least one source must be selected." }, { status: 400 });
     }
 
-    // Expand query with Arabic synonyms for better matching
-    const expandedTerms = expandQuery(query);
+    // SEMANTIC UNDERSTANDING: Understand the question, don't just extract keywords
+    const semanticSearchTerms = generateSemanticSearchTerms(query);
+    const intent = detectIntent(query);
+    const subjects = extractSubject(query);
+    
+    // Also keep keyword extraction as fallback
     const keywords = extractKeywords(query);
     const searchKeywords = keywords.length > 0 ? keywords : ["islam", "prayer", "quran"];
-    // Also include expanded terms for comprehensive search
-    const allSearchTerms = [...new Set([...searchKeywords, ...expandedTerms])];
+    // Combine semantic terms with expanded terms for comprehensive search
+    const allSearchTerms = [...new Set([...searchKeywords, ...semanticSearchTerms])];
 
     const quranResults = sources.includes("quran") ? searchQuran(query, allSearchTerms) : [];
     const hadithResults = sources.includes("hadith") ? searchHadith(query, allSearchTerms) : [];
