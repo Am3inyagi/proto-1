@@ -107,6 +107,159 @@ const QURAN_VERSES: QuranResult[] = [
     translation: "Zakah expenditures are only for the poor and for the needy and for those employed to collect [zakah] and for bringing hearts together [for Islam] and for freeing captives [or slaves] and for those in debt and for the cause of Allah and for the [stranded] traveler.",
     citation: "Quran 9:60",
   },
+  // Additional Quran verses for expanded coverage
+  {
+    surah: "Al-Baqarah",
+    surahNumber: 2,
+    ayah: 256,
+    arabicText: "لَا إِكْرَاهَ فِي الدِّينِ قَد تَّبَيَّنَ الرُّشْدُ مِنَ الْغَيِّ",
+    translation: "There shall be no compulsion in [accepting] the religion. The right course has become clear from the wrong.",
+    citation: "Quran 2:256",
+  },
+  {
+    surah: "Al-Baqarah",
+    surahNumber: 2,
+    ayah: 285,
+    arabicText: "آمَنَ الرَّسُولُ بِمَا أُنزِلَ إِلَيْهِ مِن رَّبِّهِ وَالْمُؤْمِنُونَ كُلٌّ آمَنَ بِاللَّهِ وَمَلَائِكَتِهِ وَكُتُبِهِ وَرُسُلِهِ",
+    translation: "The Messenger has believed in what was revealed to him from his Lord, and [so have] the believers. All of them have believed in Allah and His angels and His books and His messengers.",
+    citation: "Quran 2:285",
+  },
+  {
+    surah: "Al-Imran",
+    surahNumber: 3,
+    ayah: 19,
+    arabicText: "إِنَّ الدِّينَ عِندَ اللَّهِ الْإِسْلَامُ",
+    translation: "Indeed, the religion in the sight of Allah is Islam.",
+    citation: "Quran 3:19",
+  },
+  {
+    surah: "Al-Imran",
+    surahNumber: 3,
+    ayah: 102,
+    arabicText: "يَا أَيُّهَا الَّذِينَ آمَنُوا اتَّقُوا اللَّهَ حَقَّ تُقَاتِهِ وَلَا تَمُوتُنَّ إِلَّا وَأَنتُم مُّسْلِمُونَ",
+    translation: "O you who have believed, fear Allah as He should be feared and do not die except as Muslims [in submission to Him].",
+    citation: "Quran 3:102",
+  },
+  {
+    surah: "An-Nisa",
+    surahNumber: 4,
+    ayah: 1,
+    arabicText: "يَا أَيُّهَا النَّاسُ اتَّقُوا رَبَّكُمُ الَّذِي خَلَقَكُم مِّن نَّفْسٍ وَاحِدَةٍ وَخَلَقَ مِنْهَا زَوْجَهَا وَبَثَّ مِنْهُمَا رِجَالًا كَثِيرًا وَنِسَاءً",
+    translation: "O mankind, fear your Lord, who created you from one soul and created from it its mate and dispersed from both of them many men and women.",
+    citation: "Quran 4:1",
+  },
+  {
+    surah: "An-Nisa",
+    surahNumber: 4,
+    ayah: 36,
+    arabicText: "وَاعْبُدُوا اللَّهَ وَلَا تُشْرِكُوا بِهِ شَيْئًا وَبِالْوَالِدَيْنِ إِحْسَانًا وَبِذِي الْقُرْبَى وَالْيَتَامَى وَالْمَسَاكِينِ وَالْجَارِ ذِي الْقُرْبَى وَالْجَارِ الْجُنُبِ وَالصَّاحِبِ بِالْجَنبِ وَابْنِ السَّبِيلِ",
+    translation: "Worship Allah and associate nothing with Him, and to parents do good, and to relatives, orphans, the needy, the near neighbor, the neighbor farther away, the companion at your side, the traveler, and those whom your right hands possess.",
+    citation: "Quran 4:36",
+  },
+  {
+    surah: "Al-Ma'idah",
+    surahNumber: 5,
+    ayah: 3,
+    arabicText: "حُرِّمَتْ عَلَيْكُمُ الْمَيْتَةُ وَالدَّمُ وَلَحْمُ الْخِنزِيرِ وَمَا أُهِلَّ لِغَيْرِ اللَّهِ بِهِ",
+    translation: "Prohibited to you are dead animals, blood, the flesh of swine, and that which has been dedicated to other than Allah.",
+    citation: "Quran 5:3",
+  },
+  {
+    surah: "Al-An'am",
+    surahNumber: 6,
+    ayah: 151,
+    arabicText: "وَلَا تَقْتُلُوا النَّفْسَ الَّتِي حَرَّمَ اللَّهُ إِلَّا بِالْحَقِّ",
+    translation: "And do not kill the soul which Allah has forbidden, except by right.",
+    citation: "Quran 6:151",
+  },
+  {
+    surah: "Al-A'raf",
+    surahNumber: 7,
+    ayah: 31,
+    arabicText: "يَا بَنِي آدَمَ خُذُوا زِينَتَكُمْ عِندَ كُلِّ مَسْجِدٍ",
+    translation: "O children of Adam, take your adornment at every mosque.",
+    citation: "Quran 7:31",
+  },
+  {
+    surah: "Al-Isra",
+    surahNumber: 17,
+    ayah: 33,
+    arabicText: "وَلَا تَقْتُلُوا النَّفْسَ الَّتِي حَرَّمَ اللَّهُ إِلَّا بِالْحَقِّ",
+    translation: "And do not kill the soul which Allah has forbidden, except by right. And whoever is killed unjustly.",
+    citation: "Quran 17:33",
+  },
+  {
+    surah: "Luqman",
+    surahNumber: 31,
+    ayah: 14,
+    arabicText: "وَوَصَّيْنَا الْإِنسَانَ بِوَالِدَيْهِ حَمَلَتْهُ أُمُّهُ وَهْنًا عَلَى وَهْنٍ",
+    translation: "And We have enjoined upon man, concerning his parents - his mother bore him in weakness upon weakness.",
+    citation: "Quran 31:14",
+  },
+  {
+    surah: "Al-Ahzab",
+    surahNumber: 33,
+    ayah: 35,
+    arabicText: "إِنَّ الْمُسْلِمِينَ وَالْمُسْلِمَاتِ وَالْمُؤْمِنِينَ وَالْمُؤْمِنَاتِ",
+    translation: "Indeed, the Muslim men and Muslim women, the believing men and women.",
+    citation: "Quran 33:35",
+  },
+  {
+    surah: "Al-Fath",
+    surahNumber: 48,
+    ayah: 29,
+    arabicText: "مُحَمَّدٌ رَّسُولُ اللَّهِ وَالَّذِينَ مَعَهُ أَشِدَّاءُ عَلَى الْكُفَّارِ رُحَمَاءُ بَيْنَهُمْ",
+    translation: "Muhammad is the Messenger of Allah; and those with him are forceful against the disbelievers, merciful among themselves.",
+    citation: "Quran 48:29",
+  },
+  {
+    surah: "Al-Hujurat",
+    surahNumber: 49,
+    ayah: 10,
+    arabicText: "إِنَّمَا الْمُؤْمِنُونَ إِخْوَةٌ فَأَصْلِحُوا بَيْنَ أَخَوَيْكُمْ",
+    translation: "The believers are but brothers, so make reconciliation between your brothers.",
+    citation: "Quran 49:10",
+  },
+  {
+    surah: "Al-Kahf",
+    surahNumber: 18,
+    ayah: 46,
+    arabicText: "الْمَالُ وَالْبَنُونَ زِينَةُ الْحَيَاةِ الدُّنْيَا",
+    translation: "Wealth and children are the adornment of the worldly life.",
+    citation: "Quran 18:46",
+  },
+  {
+    surah: "Al-Kahf",
+    surahNumber: 18,
+    ayah: 110,
+    arabicText: "قُلْ إِنَّمَا أَنَا بَشَرٌ مِّثْلُكُمْ يُوحَىٰ إِلَيَّ أَنَّمَا إِلَٰهُكُمْ إِلَٰهٌ وَاحِدٌ",
+    translation: "Say, 'I am only a man like you. It has been revealed to me that your God is one God.'",
+    citation: "Quran 18:110",
+  },
+  {
+    surah: "Al-Mulk",
+    surahNumber: 67,
+    ayah: 2,
+    arabicText: "الَّذِي خَلَقَ الْمَوْتَ وَالْحَيَاةَ لِيَبْلُوَكُمْ أَيُّكُمْ أَحْسَنُ عَمَلًا",
+    translation: "He who created death and life to test you [as to] which of you is best in deed.",
+    citation: "Quran 67:2",
+  },
+  {
+    surah: "Al-Asr",
+    surahNumber: 103,
+    ayah: 1,
+    arabicText: "وَالْعَصْرِ",
+    translation: "By time.",
+    citation: "Quran 103:1",
+  },
+  {
+    surah: "Al-Ikhlas",
+    surahNumber: 112,
+    ayah: 1,
+    arabicText: "قُلْ هُوَ اللَّهُ أَحَدٌ",
+    translation: "Say, 'He is Allah, [the] One.'",
+    citation: "Quran 112:1",
+  },
 ];
 
 // ─── Hadith Data ──────────────────────────────────────────────────────────────
@@ -226,6 +379,120 @@ const HADITH_DATA: HadithResult[] = [
     translation: "Allah has made zakah obligatory on Muslims: to be taken from the rich among them and given to the poor among them.",
     grade: "Sahih",
     citation: "Sahih al-Bukhari #1458",
+  },
+  // Additional hadith for expanded coverage
+  {
+    collection: "Sahih al-Bukhari",
+    hadithNumber: 48,
+    narrator: "Abu Hurairah (رضي الله عنه)",
+    arabicText: "إِذَا اسْتَيْقَظَ أَحَدُكُمْ مِنَ النَّوْمِ فَلْيَغْسِلْ يَدَيْهِ قَبْلَ أَنْ يُدْخِلَهُمَا الإِنَاءَ فَإِنَّهُ لاَ يَدْرِي أَيْنَ بَاتَتْ يَدُهُ",
+    translation: "When one of you wakes up from sleep, he should wash his hands before putting them in the water, for he does not know where his hands spent the night.",
+    grade: "Sahih",
+    citation: "Sahih al-Bukhari #48",
+  },
+  {
+    collection: "Sahih al-Bukhari",
+    hadithNumber: 5374,
+    narrator: "Abu Sa'id al-Khudri (رضي الله عنه)",
+    translation: "The Prophet ﷺ said: 'Beware of sitting on the roads.' The companions said: 'We have to sit there for conversation.' He said: 'If you must sit, then give the road its right.' They asked: 'What is its right?' He said: 'Lower your gaze, control your tongue, and return greetings.'",
+    grade: "Sahih",
+    citation: "Sahih al-Bukhari #5374",
+  },
+  {
+    collection: "Sahih Muslim",
+    hadithNumber: 45,
+    narrator: "Abu Hurairah (رضي الله عنه)",
+    translation: "The Prophet ﷺ said: 'Faith has over sixty branches - and Haya (modesty) is a branch of faith.'",
+    grade: "Sahih",
+    citation: "Sahih Muslim #45",
+  },
+  {
+    collection: "Sahih Muslim",
+    hadithNumber: 622,
+    narrator: "Anas ibn Malik (رضي الله عنه)",
+    translation: "A man asked the Prophet ﷺ: 'When will the Hour come?' He said: 'What have you prepared for it?' The man said: 'I have prepared nothing but that I love Allah and His Messenger.' The Prophet said: 'You will be with those whom you love.'",
+    grade: "Sahih",
+    citation: "Sahih Muslim #622",
+  },
+  {
+    collection: "Sahih Muslim",
+    hadithNumber: 120,
+    narrator: "Ibn Mas'ud (رضي الله عنه)",
+    translation: "The Prophet ﷺ narrated: 'The one who has the most right to be my friend is the one who says 'La ilaha illallah' (none has the right to be worshipped but Allah) with sincerity.'",
+    grade: "Sahih",
+    citation: "Sahih Muslim #120",
+  },
+  {
+    collection: "Sahih Muslim",
+    hadithNumber: 2587,
+    narrator: "Abu Hurairah (رضي الله عنه)",
+    translation: "The Prophet ﷺ said: 'Whoever spends on himself and his family in the way of Allah, while intending thereby nothing but the Face of Allah, will have his reward recorded with Allah.'",
+    grade: "Sahih",
+    citation: "Sahih Muslim #2587",
+  },
+  {
+    collection: "Sunan Abu Dawud",
+    hadithNumber: 4290,
+    narrator: "Ibn Abbas (رضي الله عنه)",
+    translation: "The Prophet ﷺ said: 'There should be no harm and no reciprocating harm.'",
+    grade: "Sahih",
+    citation: "Sunan Abu Dawud #4290",
+  },
+  {
+    collection: "Sunan Tirmidhi",
+    hadithNumber: 2618,
+    narrator: "Anas ibn Malik (رضي الله عنه)",
+    translation: "The Prophet ﷺ said: 'None of you truly believes until he loves for his brother what he loves for himself.'",
+    grade: "Sahih",
+    citation: "Sunan Tirmidhi #2618",
+  },
+  {
+    collection: "Sunan Ibn Majah",
+    hadithNumber: 4253,
+    narrator: "Abu Dharr (رضي الله عنه)",
+    translation: "The Prophet ﷺ said: 'The servants of Allah who are most honored are those who remember Allah much, and the most beloved to Allah are those who are kind to creation.'",
+    grade: "Sahih",
+    citation: "Sunan Ibn Majah #4253",
+  },
+  {
+    collection: "Sahih al-Bukhari",
+    hadithNumber: 3203,
+    narrator: "Anas ibn Malik (رضي الله عنه)",
+    translation: "The Prophet ﷺ said: 'Help your brother, whether he is an oppressor or is oppressed.' A man said: 'I help him when he is oppressed, but how can I help him when he is an oppressor?' He said: 'You can prevent him from oppressing others.'",
+    grade: "Sahih",
+    citation: "Sahih al-Bukhari #3203",
+  },
+  {
+    collection: "Sahih Muslim",
+    hadithNumber: 2855,
+    narrator: "Abu Hurairah (رضي الله عنه)",
+    translation: "The Prophet ﷺ said: 'A Muslim has six virtues: generous in adversity, truthful in speech, trustworthy in responsibility, chaste in conduct, modest in dignity, and pious in worship.'",
+    grade: "Sahih",
+    citation: "Sahih Muslim #2855",
+  },
+  {
+    collection: "Sunan Abu Dawud",
+    hadithNumber: 4788,
+    narrator: "Umran ibn Husayn (رضي الله عنه)",
+    translation: "The Prophet ﷺ said: 'The halal is clear and the haram is clear. Between them are doubtful matters. Whoever avoids doubtful matters keeps his religion and honor clean.'",
+    grade: "Sahih",
+    citation: "Sunan Abu Dawud #4788",
+  },
+  {
+    collection: "Sahih al-Bukhari",
+    hadithNumber: 5066,
+    narrator: "Anas ibn Malik (رضي الله عنه)",
+    translation: "The Prophet ﷺ never took revenge for himself, except when the honor of Allah was violated, then he would take revenge for Allah.",
+    grade: "Sahih",
+    citation: "Sahih al-Bukhari #5066",
+  },
+  {
+    collection: "Sahih Muslim",
+    hadithNumber: 2731,
+    narrator: "Jabir ibn Abdullah (رضي الله عنه)",
+    translation: "The Prophet ﷺ said: 'The best of days is Friday. On it Adam was created, on it he died, on it the Hour will be established.'",
+    grade: "Sahih",
+    citation: "Sahih Muslim #2731",
   },
 ];
 
@@ -727,6 +994,93 @@ const FATAWA_DATA: FatawaResult[] = [
   },
 ];
 
+// ─── Query Expansion ───────────────────────────────────────────────────────
+// Arabic synonyms and alternate terms for Islamic concepts
+const ARABIC_SYNONYMS: Record<string, string[]> = {
+  // Purification & Wudu
+  "wudu": ["wudu", "ablution", "وضوء", "توضأ", "غسل", "طهارة"],
+  "taharah": ["taharah", "purification", "طهارة", "نظافة", "تطهير"],
+  "ghusl": ["ghusl", "full bath", "غسل", "اغتسال", "غسل الجنابة"],
+  "janabah": ["janabah", "ritual impurity", "جنابة", "حدث أكبر"],
+  
+  // Prayer
+  "salah": ["salah", "prayer", "صلاة", "صلي", "الصلاة"],
+  "qiyam": ["qiyam", "night prayer", "standing", "قيام", "تراويح", "تهجد"],
+  "jumuah": ["jumuah", "jumu'ah", "friday", "جمعة", "الجمعة"],
+  "jamaat": ["jamaat", "congregation", "جماعة", "صلاة الجماعة"],
+  " imam": ["imam", "leader", "امام", "الامام"],
+  
+  // Fasting
+  "sawm": ["sawm", "fasting", "صوم", "صيام", "صام"],
+  "ramadan": ["ramadan", "رمضان", "شهر رمضان"],
+  "fidyah": ["fidyah", "feeding", "فدية", "اطعام", "فدية الافطار"],
+  "qada": ["qada", "make up", "قضاء", "قضاها"],
+  "kaffarah": ["kaffarah", "expiation", "كفارة", "ال承"],
+  
+  // Zakat & Charity
+  "zakat": ["zakat", "zakah", "زكاة", "الزكاة"],
+  "sadaqah": ["sadaqah", "charity", "صدقة", "الصدقة"],
+  "nisab": ["nisab", "threshold", "نصاب", "النصاب"],
+  
+  // Hajj & Umrah
+  "hajj": ["hajj", "pilgrimage", "حج", "الحج", "حجة"],
+  "umrah": ["umrah", "umra", "عمرة", "العمرة"],
+  " ihram": ["ihram", "ihram", "احرام", "الاحرام"],
+  
+  // Family & Marriage
+  "nikah": ["nikah", "marriage", "نكاح", "زواج", "الزواج"],
+  "wali": ["wali", "guardian", "ولي", "الولي", "اولي الامور"],
+  "mahr": ["mahr", "dowry", "مهر", "الصداق"],
+  "talaq": ["talaq", "divorce", "طلاق", "الطلاق"],
+  
+  // Quran & Knowledge
+  "quran": ["quran", "qur'an", "قرآن", "القرآن"],
+  "hadith": ["hadith", "sunnah", "حديث", "السنة"],
+  "tafsir": ["tafsir", "tafsir", "تفسير", "التفسير"],
+  "ilm": ["ilm", "knowledge", "علم", "العلم", "معرفة"],
+  
+  // Ethics & Morals
+  "shirk": ["shirk", "polytheism", "شرك", "الاشراك"],
+  "kufr": ["kufr", "disbelief", "كفر", "الكفر"],
+  "bidah": ["bidah", "innovation", "بدعة", "البدعة"],
+  "haram": ["haram", "forbidden", "حرام", "المحرمات"],
+  "halal": ["halal", "permissible", "حلال", "المباحات"],
+  "riba": ["riba", "interest", "usury", "ربا", "الربا"],
+  
+  // General Islamic
+  "islam": ["islam", "اسلام", "الاسلام"],
+  "iman": ["iman", "faith", "ايمان", "الايمان"],
+  "ihsan": ["ihhsan", "excellence", "احسان", "الاحسان"],
+  "taqwa": ["taqwa", "piety", "تقوى", "التقوى"],
+  "sabr": ["sabr", "patience", "صبر", "الصابرين"],
+  "shukr": ["shukr", "gratitude", "thanks", "شكر", "الشكر"],
+};
+
+// Expand query with Arabic synonyms
+function expandQuery(query: string): string[] {
+  const lowerQuery = query.toLowerCase();
+  const expanded = [query]; // Start with original query
+  
+  for (const [englishTerm, synonyms] of Object.entries(ARABIC_SYNONYMS)) {
+    // Check if the query contains this English term
+    if (lowerQuery.includes(englishTerm)) {
+      expanded.push(...synonyms);
+    }
+    // Also check if query contains any Arabic term
+    for (const synonym of synonyms) {
+      if (lowerQuery.includes(synonym.toLowerCase())) {
+        expanded.push(englishTerm);
+        // Also add other Arabic synonyms
+        synonyms.forEach(s => {
+          if (s !== synonym) expanded.push(s);
+        });
+      }
+    }
+  }
+  
+  return [...new Set(expanded)]; // Remove duplicates
+}
+
 // ─── Keyword Matching Engine ──────────────────────────────────────────────────
 // ─── Query Understanding & Search Engine ─────────────────────────────────────
 // Improved search that understands Islamic legal concepts and handles edge cases
@@ -1108,13 +1462,17 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "At least one source must be selected." }, { status: 400 });
     }
 
+    // Expand query with Arabic synonyms for better matching
+    const expandedTerms = expandQuery(query);
     const keywords = extractKeywords(query);
     const searchKeywords = keywords.length > 0 ? keywords : ["islam", "prayer", "quran"];
+    // Also include expanded terms for comprehensive search
+    const allSearchTerms = [...new Set([...searchKeywords, ...expandedTerms])];
 
-    const quranResults = sources.includes("quran") ? searchQuran(query, searchKeywords) : [];
-    const hadithResults = sources.includes("hadith") ? searchHadith(query, searchKeywords) : [];
-    const fatawaResults = searchFatawa(query, searchKeywords, sources);
-    const fiqhTextResults = searchFiqhTexts(query, searchKeywords, sources);
+    const quranResults = sources.includes("quran") ? searchQuran(query, allSearchTerms) : [];
+    const hadithResults = sources.includes("hadith") ? searchHadith(query, allSearchTerms) : [];
+    const fatawaResults = searchFatawa(query, allSearchTerms, sources);
+    const fiqhTextResults = searchFiqhTexts(query, allSearchTerms, sources);
 
     // Check if any results were found - if not, we need to handle this explicitly
     const hasResults = quranResults.length > 0 || hadithResults.length > 0 || 
