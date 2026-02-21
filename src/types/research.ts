@@ -19,12 +19,12 @@ export interface HadithResult {
   citation: string; // e.g. "Sahih al-Bukhari #8"
 }
 
-/** Classical fiqh text entry — Maliki or Shafi'i madhhab */
+/** Classical fiqh text entry — Maliki, Shafi'i, Hanafi, or Hambali madhhab */
 export interface FiqhTextResult {
   /** The classical text this entry is from */
-  source: "Al-Muwatta" | "Al-Mudawwana" | "Al-Umm";
+  source: "Al-Muwatta" | "Al-Mudawwana" | "Al-Umm" | "Al-Hidayah" | "Al-Mughni" | "Al-Kafi";
   /** The madhhab this source belongs to */
-  madhhab: "Maliki" | "Shafi'i";
+  madhhab: "Maliki" | "Shafi'i" | "Hanafi" | "Hambali";
   /** Author of the text */
   author: string;
   /** Author name in Arabic */
