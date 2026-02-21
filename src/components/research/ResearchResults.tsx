@@ -55,18 +55,35 @@ export default function ResearchResults({ result, query }: Props) {
     return "bg-emerald-950/50 text-emerald-400 border-emerald-800/40";
   };
 
+  const hasResults = result.dalilIndex.length > 0;
+
   return (
     <div className="rounded-2xl bg-[#0a1410] border border-emerald-900/50 overflow-hidden">
       {/* Result Header */}
-      <div className="px-5 py-4 border-b border-emerald-900/40 bg-emerald-950/30">
+      <div className={`px-5 py-4 border-b ${hasResults ? 'bg-emerald-950/30 border-emerald-900/40' : 'bg-red-950/30 border-red-900/50'}`}>
         <div className="flex items-start justify-between gap-4">
           <div>
-            <p className="text-xs text-emerald-600 uppercase tracking-wider mb-1">
-              Dalil Retrieved — {result.dalilIndex.length} reference{result.dalilIndex.length !== 1 ? "s" : ""}
-            </p>
-            <p className="text-white font-medium text-sm line-clamp-2">{query}</p>
+            {!hasResults ? (
+              <>
+                <p className="text-xs text-red-500 uppercase tracking-wider mb-1 flex items-center gap-2">
+                  <span className="w-2 h-2 rounded-full bg-red-500 animate-pulse"></span>
+                  No Relevant References Found
+                </p>
+                <p className="text-white font-medium text-sm line-clamp-2">{query}</p>
+                <p className="text-red-400/70 text-xs mt-2">
+                  Try rephrasing your question or selecting additional sources.
+                </p>
+              </>
+            ) : (
+              <>
+                <p className="text-xs text-emerald-600 uppercase tracking-wider mb-1">
+                  Dalil Retrieved — {result.dalilIndex.length} reference{result.dalilIndex.length !== 1 ? "s" : ""}
+                </p>
+                <p className="text-white font-medium text-sm line-clamp-2">{query}</p>
+              </>
+            )}
           </div>
-          <div className="flex items-center gap-2 shrink-0">
+          <div className={`flex items-center gap-2 shrink-0 ${!hasResults ? 'hidden' : ''}`}>
             <button
               onClick={handleCopy}
               className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-900/40 hover:bg-emerald-800/50 text-emerald-400 text-xs transition-colors border border-emerald-800/40"

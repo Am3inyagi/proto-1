@@ -575,30 +575,84 @@ const FATAWA_DATA: FatawaResult[] = [
 ];
 
 // ─── Keyword Matching Engine ──────────────────────────────────────────────────
-function scoreText(text: string, keywords: string[]): number {
-  const lower = text.toLowerCase();
-  return keywords.reduce((score, kw) => score + (lower.includes(kw.toLowerCase()) ? 1 : 0), 0);
+// ─── Query Understanding & Search Engine ─────────────────────────────────────
+// Improved search that understands Islamic legal concepts and handles edge cases
+
+// Topic keywords mapping - maps user query themes to specific topics
+const TOPIC_MAPPING: Record<string, string[]> = {
+  "fidyah": ["fidyah", "feeding the needy", "chronically ill", "cannot fast", "feed one poor person"],
+  "qada": ["qada", "make up fasts", "makeup fasts", "missed fasts", "repay fasts", "postponed fasting"],
+  "kaffarah": ["kaffarah", "expiation", "atonement", "deliberately broke fast", "intentionally broke"],
+  "travel_ramadan": ["travel during ramadan", "traveling while fasting", "trip during ramadan", "journey while fasting"],
+  "sick_ramadan": ["sick during ramadan", "ill while fasting", "disease while fasting", "illness prevents fasting"],
+  "pregnant_fast": ["pregnant and fasting", "pregnant while fasting", "expectant mother fast", "foetus fasting"],
+  "breastfeeding_fast": ["breastfeeding and fasting", "nursing mother fast", "lactating while fasting", "milk fasting"],
+  "elderly_fast": ["elderly cannot fast", "old person fasting", "senior citizen fasting", "too old to fast"],
+  "menstruation_fast": ["menstruating fast", "period while fasting", "hayd fasting", "female monthly fast"],
+  "break_fast": ["breaking fast", "nullified fast", "broke fast", "fast broken", "invalidated fast"],
+  "voluntary_fast": ["voluntary fast", "nawafil fasting", "optional fast", "mustahabb fast", "sunnah fast"],
+  "night_prayer": ["night prayer", "qiyam", "tahajjud", "standing in night", "tarawih"],
+  "jumuah_prayer": ["jumuah", "friday prayer", "jumu'ah", "friday congregation"],
+  "zakat_gold": ["zakat gold", "zakah jewelry", "gold jewelry zakah", "zakat silver"],
+  "zakat_property": ["zakat property", "zakah real estate", "zakat wealth", "zakat assets"],
+  "hajj_travel": ["hajj travel", "pilgrimage journey", "going to hajj"],
+  "marriage_contract": ["marriage contract", "nikah", "wedding islamic", "marriage validity"],
+  "divorce_ruling": ["divorce", "talaq", "divorcing", "separated"],
+  "interest_haram": ["interest", "riba", "usury", "bank interest", "lending with interest"],
+  "music_haram": ["music", "singing", "instruments", "entertainment halal"],
+};
+
+// Extract the likely topic from the query
+function detectTopic(query: string): string | null {
+  const lowerQuery = query.toLowerCase();
+  
+  for (const [topic, keywords] of Object.entries(TOPIC_MAPPING)) {
+    for (const keyword of keywords) {
+      if (lowerQuery.includes(keyword)) {
+        return topic;
+      }
+    }
+  }
+  return null;
 }
 
-// Score with topic prioritization - topic matches count 3x more
-function scoreTextWithTopic(text: string, topic: string, keywords: string[]): number {
+// Score text with topic awareness and semantic understanding
+function scoreWithTopicUnderstanding(
+  text: string,
+  topic: string | null,
+  keywords: string[],
+  query: string
+): number {
   const lowerText = text.toLowerCase();
-  const lowerTopic = topic.toLowerCase();
+  const lowerQuery = query.toLowerCase();
   let score = 0;
   
-  // First check if topic keywords are in the text
-  const topicKeywords = lowerTopic.split(/\s+/).filter(w => w.length > 2);
-  for (const tk of topicKeywords) {
-    if (lowerText.includes(tk)) score += 3; // Topic match is worth 3 points
+  // If we detected a specific topic, prioritize entries matching that topic
+  if (topic) {
+    const topicKeywords = TOPIC_MAPPING[topic] || [];
+    for (const tk of topicKeywords) {
+      if (lowerText.includes(tk.toLowerCase())) {
+        score += 5; // Topic match is worth 5 points
+      }
+    }
+    
+    // Also check if the entry's topic field matches
+    const topicMatch = lowerText.includes(topic.replace(/_/g, ' '));
+    if (topicMatch) score += 5;
   }
   
-  // Then check query keywords
+  // Query keywords worth 2 points each
   for (const kw of keywords) {
     if (lowerText.includes(kw.toLowerCase())) {
-      // If this keyword is already matched by topic, don't double count
-      if (!topicKeywords.some(tk => kw.toLowerCase().includes(tk))) {
-        score += 1;
-      }
+      score += 2;
+    }
+  }
+  
+  // Exact phrase match from query worth 3 points
+  const queryWords = lowerQuery.split(/\s+/).filter(w => w.length > 4);
+  for (const qw of queryWords) {
+    if (lowerText.includes(qw)) {
+      score += 3;
     }
   }
   
@@ -611,6 +665,8 @@ function extractKeywords(query: string): string[] {
     "when", "where", "does", "do", "in", "on", "of", "and", "or", "to",
     "for", "with", "about", "from", "that", "this", "it", "be", "have",
     "has", "had", "will", "would", "could", "should", "can", "may", "might",
+    "during", "while", "duringramadan", "sick", "ill", "ramadan", "fasting",
+    "person", "someone", "people", "need", "want", "ask", "question",
   ]);
   return query
     .toLowerCase()
@@ -619,11 +675,17 @@ function extractKeywords(query: string): string[] {
     .filter((w) => w.length > 2 && !stopWords.has(w));
 }
 
-function searchQuran(keywords: string[], limit = 4): QuranResult[] {
+function searchQuran(query: string, keywords: string[], limit = 4): QuranResult[] {
+  const topic = detectTopic(query);
   return QURAN_VERSES
     .map((v) => ({
       verse: v,
-      score: scoreText(`${v.surah} ${v.translation}`, keywords),
+      score: scoreWithTopicUnderstanding(
+        `${v.surah} ${v.translation} ${v.arabicText}`,
+        topic,
+        keywords,
+        query
+      ),
     }))
     .filter((x) => x.score > 0)
     .sort((a, b) => b.score - a.score)
@@ -631,11 +693,17 @@ function searchQuran(keywords: string[], limit = 4): QuranResult[] {
     .map((x) => x.verse);
 }
 
-function searchHadith(keywords: string[], limit = 4): HadithResult[] {
+function searchHadith(query: string, keywords: string[], limit = 4): HadithResult[] {
+  const topic = detectTopic(query);
   return HADITH_DATA
     .map((h) => ({
       hadith: h,
-      score: scoreText(`${h.translation} ${h.collection}`, keywords),
+      score: scoreWithTopicUnderstanding(
+        `${h.translation} ${h.collection} ${h.narrator}`,
+        topic,
+        keywords,
+        query
+      ),
     }))
     .filter((x) => x.score > 0)
     .sort((a, b) => b.score - a.score)
@@ -643,9 +711,10 @@ function searchHadith(keywords: string[], limit = 4): HadithResult[] {
     .map((x) => x.hadith);
 }
 
-function searchFatawa(keywords: string[], sources: string[], limit = 4): FatawaResult[] {
+function searchFatawa(query: string, keywords: string[], sources: string[], limit = 4): FatawaResult[] {
   const includeIbnBaz = sources.includes("ibn-baz");
-  const includeIbnUthaymeen = sources.includes("ibn-uthaymeen");
+  const includeIbnUthaymeen = sources.includes(" ibn-uthaymeen");
+  const topic = detectTopic(query);
 
   return FATAWA_DATA
     .filter((f) => {
@@ -655,7 +724,12 @@ function searchFatawa(keywords: string[], sources: string[], limit = 4): FatawaR
     })
     .map((f) => ({
       fatwa: f,
-      score: scoreTextWithTopic(`${f.question} ${f.directQuote}`, f.topic, keywords),
+      score: scoreWithTopicUnderstanding(
+        `${f.question} ${f.directQuote} ${f.topic}`,
+        topic,
+        keywords,
+        query
+      ),
     }))
     .filter((x) => x.score > 0)
     .sort((a, b) => b.score - a.score)
@@ -663,10 +737,11 @@ function searchFatawa(keywords: string[], sources: string[], limit = 4): FatawaR
     .map((x) => x.fatwa);
 }
 
-function searchFiqhTexts(keywords: string[], sources: string[], limit = 4): FiqhTextResult[] {
+function searchFiqhTexts(query: string, keywords: string[], sources: string[], limit = 4): FiqhTextResult[] {
   const includeMuwatta = sources.includes("al-muwatta");
   const includeMudawwana = sources.includes("al-mudawwana");
   const includeUmm = sources.includes("al-umm");
+  const topic = detectTopic(query);
 
   return FIQH_TEXT_DATA
     .filter((f) => {
@@ -677,7 +752,12 @@ function searchFiqhTexts(keywords: string[], sources: string[], limit = 4): Fiqh
     })
     .map((f) => ({
       entry: f,
-      score: scoreTextWithTopic(`${f.topic} ${f.directQuote}`, f.topic, keywords),
+      score: scoreWithTopicUnderstanding(
+        `${f.topic} ${f.directQuote} ${f.source}`,
+        topic,
+        keywords,
+        query
+      ),
     }))
     .filter((x) => x.score > 0)
     .sort((a, b) => b.score - a.score)
@@ -746,7 +826,8 @@ function buildWriteUp(
   quranResults: QuranResult[],
   hadithResults: HadithResult[],
   fatawaResults: FatawaResult[],
-  fiqhTextResults: FiqhTextResult[]
+  fiqhTextResults: FiqhTextResult[],
+  hasResults: boolean
 ): string {
   const lines: string[] = [];
   const date = new Date().toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" });
@@ -760,6 +841,29 @@ function buildWriteUp(
   lines.push("      quotes only. No AI-generated commentary or rulings.");
   lines.push("───────────────────────────────────────────────────────────");
   lines.push("");
+
+  // Handle case when no relevant references are found
+  if (!hasResults) {
+    lines.push("═══════════════════════════════════════════════════════════");
+    lines.push("              NO RELEVANT REFERENCES FOUND");
+    lines.push("═══════════════════════════════════════════════════════════");
+    lines.push("");
+    lines.push("After searching all selected sources, no relevant references");
+    lines.push("were found for your specific query: \"${query}\"");
+    lines.push("");
+    lines.push("This may be because:");
+    lines.push("  • Your query addresses a very specific edge case not yet in the database");
+    lines.push("  • The topic requires sources from madhhabs not currently included");
+    lines.push("  • The query falls outside the current scope of available references");
+    lines.push("");
+    lines.push("Suggestions:");
+    lines.push("  • Try rephrasing your question with different keywords");
+    lines.push("  • Select additional source types (Quran, Hadith, Fatawa, Classical Fiqh)");
+    lines.push("  • Check back later as the database continues to expand");
+    lines.push("");
+    lines.push("═══════════════════════════════════════════════════════════");
+    return lines.join("\n");
+  }
 
   if (quranResults.length > 0) {
     lines.push("I. QURANIC DALIL");
@@ -854,13 +958,17 @@ export async function POST(req: NextRequest) {
     const keywords = extractKeywords(query);
     const searchKeywords = keywords.length > 0 ? keywords : ["islam", "prayer", "quran"];
 
-    const quranResults = sources.includes("quran") ? searchQuran(searchKeywords) : [];
-    const hadithResults = sources.includes("hadith") ? searchHadith(searchKeywords) : [];
-    const fatawaResults = searchFatawa(searchKeywords, sources);
-    const fiqhTextResults = searchFiqhTexts(searchKeywords, sources);
+    const quranResults = sources.includes("quran") ? searchQuran(query, searchKeywords) : [];
+    const hadithResults = sources.includes("hadith") ? searchHadith(query, searchKeywords) : [];
+    const fatawaResults = searchFatawa(query, searchKeywords, sources);
+    const fiqhTextResults = searchFiqhTexts(query, searchKeywords, sources);
+
+    // Check if any results were found - if not, we need to handle this explicitly
+    const hasResults = quranResults.length > 0 || hadithResults.length > 0 || 
+                       fatawaResults.length > 0 || fiqhTextResults.length > 0;
 
     const dalilIndex = buildDalilIndex(quranResults, hadithResults, fatawaResults, fiqhTextResults);
-    const compiledWriteUp = buildWriteUp(query, quranResults, hadithResults, fatawaResults, fiqhTextResults);
+    const compiledWriteUp = buildWriteUp(query, quranResults, hadithResults, fatawaResults, fiqhTextResults, hasResults);
 
     const sourceLabels: string[] = [];
     if (sources.includes("quran")) sourceLabels.push("Holy Quran");
