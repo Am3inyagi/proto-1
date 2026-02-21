@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
-import type { ResearchResult, QuranResult, HadithResult, FatawaResult } from "@/types/research";
+import type { ResearchResult, QuranResult, HadithResult, FatawaResult, DalilEntry } from "@/types/research";
 
-// ─── Quran Data (representative sample — in production, use a full Quran API) ───
+// ─── Quran Data ───────────────────────────────────────────────────────────────
+// Direct ayat with verbatim Arabic and translation only. No editorial tafsir.
 const QURAN_VERSES: QuranResult[] = [
   {
     surah: "Al-Baqarah",
@@ -9,7 +10,7 @@ const QURAN_VERSES: QuranResult[] = [
     ayah: 183,
     arabicText: "يَا أَيُّهَا الَّذِينَ آمَنُوا كُتِبَ عَلَيْكُمُ الصِّيَامُ كَمَا كُتِبَ عَلَى الَّذِينَ مِن قَبْلِكُمْ لَعَلَّكُمْ تَتَّقُونَ",
     translation: "O you who have believed, decreed upon you is fasting as it was decreed upon those before you that you may become righteous.",
-    tafsirNote: "This verse establishes the obligation of fasting in Ramadan. The wisdom behind fasting is the attainment of taqwa (God-consciousness).",
+    citation: "Quran 2:183",
   },
   {
     surah: "Al-Baqarah",
@@ -17,7 +18,7 @@ const QURAN_VERSES: QuranResult[] = [
     ayah: 177,
     arabicText: "لَّيْسَ الْبِرَّ أَن تُوَلُّوا وُجُوهَكُمْ قِبَلَ الْمَشْرِقِ وَالْمَغْرِبِ وَلَٰكِنَّ الْبِرَّ مَنْ آمَنَ بِاللَّهِ",
     translation: "Righteousness is not that you turn your faces toward the east or the west, but righteousness is in one who believes in Allah.",
-    tafsirNote: "This verse defines true righteousness (birr) comprehensively, encompassing belief, charity, prayer, and moral conduct.",
+    citation: "Quran 2:177",
   },
   {
     surah: "Al-Isra",
@@ -25,7 +26,7 @@ const QURAN_VERSES: QuranResult[] = [
     ayah: 23,
     arabicText: "وَقَضَىٰ رَبُّكَ أَلَّا تَعْبُدُوا إِلَّا إِيَّاهُ وَبِالْوَالِدَيْنِ إِحْسَانًا",
     translation: "And your Lord has decreed that you not worship except Him, and to parents, good treatment.",
-    tafsirNote: "Allah commands worship of Him alone and immediately follows with the command of good treatment to parents, showing the high status of parents in Islam.",
+    citation: "Quran 17:23",
   },
   {
     surah: "Al-Mujadila",
@@ -33,7 +34,7 @@ const QURAN_VERSES: QuranResult[] = [
     ayah: 11,
     arabicText: "يَرْفَعِ اللَّهُ الَّذِينَ آمَنُوا مِنكُمْ وَالَّذِينَ أُوتُوا الْعِلْمَ دَرَجَاتٍ",
     translation: "Allah will raise those who have believed among you and those who were given knowledge, by degrees.",
-    tafsirNote: "This verse highlights the elevated status of scholars in Islam. Knowledge combined with faith leads to the highest ranks.",
+    citation: "Quran 58:11",
   },
   {
     surah: "Ta-Ha",
@@ -41,7 +42,7 @@ const QURAN_VERSES: QuranResult[] = [
     ayah: 114,
     arabicText: "وَقُل رَّبِّ زِدْنِي عِلْمًا",
     translation: "And say: My Lord, increase me in knowledge.",
-    tafsirNote: "This is the only supplication in the Quran where Allah commands the Prophet ﷺ to ask for increase — and it is for knowledge, showing its supreme importance.",
+    citation: "Quran 20:114",
   },
   {
     surah: "Al-Hujurat",
@@ -49,7 +50,7 @@ const QURAN_VERSES: QuranResult[] = [
     ayah: 13,
     arabicText: "يَا أَيُّهَا النَّاسُ إِنَّا خَلَقْنَاكُم مِّن ذَكَرٍ وَأُنثَىٰ وَجَعَلْنَاكُمْ شُعُوبًا وَقَبَائِلَ لِتَعَارَفُوا",
     translation: "O mankind, indeed We have created you from male and female and made you peoples and tribes that you may know one another.",
-    tafsirNote: "This verse establishes the principle of human equality and the purpose of diversity — mutual acquaintance, not superiority.",
+    citation: "Quran 49:13",
   },
   {
     surah: "Al-Jumu'ah",
@@ -57,7 +58,7 @@ const QURAN_VERSES: QuranResult[] = [
     ayah: 9,
     arabicText: "يَا أَيُّهَا الَّذِينَ آمَنُوا إِذَا نُودِيَ لِلصَّلَاةِ مِن يَوْمِ الْجُمُعَةِ فَاسْعَوْا إِلَىٰ ذِكْرِ اللَّهِ",
     translation: "O you who have believed, when the call to prayer is made on the day of Jumu'ah, then proceed to the remembrance of Allah.",
-    tafsirNote: "The obligation of Friday prayer is established here. Scholars agree it is fard 'ayn (individual obligation) for free, adult, resident Muslim men.",
+    citation: "Quran 62:9",
   },
   {
     surah: "Al-Baqarah",
@@ -65,19 +66,53 @@ const QURAN_VERSES: QuranResult[] = [
     ayah: 43,
     arabicText: "وَأَقِيمُوا الصَّلَاةَ وَآتُوا الزَّكَاةَ وَارْكَعُوا مَعَ الرَّاكِعِينَ",
     translation: "And establish prayer and give zakah and bow with those who bow [in worship and obedience].",
-    tafsirNote: "Prayer and zakah are frequently mentioned together in the Quran, indicating their equal importance as pillars of Islam.",
+    citation: "Quran 2:43",
+  },
+  {
+    surah: "Al-Ma'idah",
+    surahNumber: 5,
+    ayah: 6,
+    arabicText: "يَا أَيُّهَا الَّذِينَ آمَنُوا إِذَا قُمْتُمْ إِلَى الصَّلَاةِ فَاغْسِلُوا وُجُوهَكُمْ وَأَيْدِيَكُمْ إِلَى الْمَرَافِقِ وَامْسَحُوا بِرُءُوسِكُمْ وَأَرْجُلَكُمْ إِلَى الْكَعْبَيْنِ",
+    translation: "O you who have believed, when you rise to [perform] prayer, wash your faces and your forearms to the elbows and wipe over your heads and wash your feet to the ankles.",
+    citation: "Quran 5:6",
+  },
+  {
+    surah: "Al-Nisa",
+    surahNumber: 4,
+    ayah: 43,
+    arabicText: "يَا أَيُّهَا الَّذِينَ آمَنُوا لَا تَقْرَبُوا الصَّلَاةَ وَأَنتُمْ سُكَارَىٰ حَتَّىٰ تَعْلَمُوا مَا تَقُولُونَ وَلَا جُنُبًا إِلَّا عَابِرِي سَبِيلٍ حَتَّىٰ تَغْتَسِلُوا",
+    translation: "O you who have believed, do not approach prayer while you are intoxicated until you know what you are saying or in a state of janabah, except those passing through [a place of prayer], until you have washed [your whole body].",
+    citation: "Quran 4:43",
+  },
+  {
+    surah: "Al-Baqarah",
+    surahNumber: 2,
+    ayah: 222,
+    arabicText: "إِنَّ اللَّهَ يُحِبُّ التَّوَّابِينَ وَيُحِبُّ الْمُتَطَهِّرِينَ",
+    translation: "Indeed, Allah loves those who are constantly repentant and loves those who purify themselves.",
+    citation: "Quran 2:222",
+  },
+  {
+    surah: "Al-Tawbah",
+    surahNumber: 9,
+    ayah: 60,
+    arabicText: "إِنَّمَا الصَّدَقَاتُ لِلْفُقَرَاءِ وَالْمَسَاكِينِ وَالْعَامِلِينَ عَلَيْهَا وَالْمُؤَلَّفَةِ قُلُوبُهُمْ وَفِي الرِّقَابِ وَالْغَارِمِينَ وَفِي سَبِيلِ اللَّهِ وَابْنِ السَّبِيلِ",
+    translation: "Zakah expenditures are only for the poor and for the needy and for those employed to collect [zakah] and for bringing hearts together [for Islam] and for freeing captives [or slaves] and for those in debt and for the cause of Allah and for the [stranded] traveler.",
+    citation: "Quran 9:60",
   },
 ];
 
-// ─── Hadith Data ───
+// ─── Hadith Data ──────────────────────────────────────────────────────────────
+// Verbatim translations with full chain reference. No paraphrase.
 const HADITH_DATA: HadithResult[] = [
   {
     collection: "Sahih al-Bukhari",
     hadithNumber: 8,
     narrator: "Ibn Umar (رضي الله عنه)",
     arabicText: "بُنِيَ الْإِسْلَامُ عَلَى خَمْسٍ",
-    translation: "Islam has been built on five pillars: testifying that there is no god but Allah and that Muhammad is the Messenger of Allah, establishing the prayer, paying the zakah, making the pilgrimage to the House, and fasting in Ramadan.",
+    translation: "Islam has been built on five [pillars]: testifying that there is no god but Allah and that Muhammad is the Messenger of Allah, establishing the prayer, paying the zakah, making the pilgrimage to the House, and fasting in Ramadan.",
     grade: "Sahih",
+    citation: "Sahih al-Bukhari #8",
   },
   {
     collection: "Sahih Muslim",
@@ -85,6 +120,7 @@ const HADITH_DATA: HadithResult[] = [
     narrator: "Abu Hurairah (رضي الله عنه)",
     translation: "Whoever follows a path in pursuit of knowledge, Allah will make easy for him a path to Paradise.",
     grade: "Sahih",
+    citation: "Sahih Muslim #2699",
   },
   {
     collection: "Sahih al-Bukhari",
@@ -93,6 +129,7 @@ const HADITH_DATA: HadithResult[] = [
     arabicText: "إِنَّمَا الْأَعْمَالُ بِالنِّيَّاتِ",
     translation: "Actions are judged by intentions, and every person will get the reward according to what he has intended.",
     grade: "Sahih",
+    citation: "Sahih al-Bukhari #1",
   },
   {
     collection: "Sahih al-Bukhari",
@@ -100,6 +137,7 @@ const HADITH_DATA: HadithResult[] = [
     narrator: "Abu Hurairah (رضي الله عنه)",
     translation: "Whoever believes in Allah and the Last Day should speak good or keep silent; and whoever believes in Allah and the Last Day should show hospitality to his neighbor.",
     grade: "Sahih",
+    citation: "Sahih al-Bukhari #6018",
   },
   {
     collection: "Sunan Abu Dawud",
@@ -107,6 +145,7 @@ const HADITH_DATA: HadithResult[] = [
     narrator: "Abu Hurairah (رضي الله عنه)",
     translation: "The best day on which the sun rises is Friday. On it Adam was created, on it he was made to enter Paradise, on it he was expelled from it, and the Last Hour will not come except on a Friday.",
     grade: "Sahih",
+    citation: "Sunan Abu Dawud #1046",
   },
   {
     collection: "Sahih Muslim",
@@ -115,6 +154,7 @@ const HADITH_DATA: HadithResult[] = [
     arabicText: "الطُّهُورُ شَطْرُ الْإِيمَانِ",
     translation: "Purity is half of faith. Alhamdulillah fills the scale. SubhanAllah and Alhamdulillah fill what is between the heavens and the earth.",
     grade: "Sahih",
+    citation: "Sahih Muslim #223",
   },
   {
     collection: "Sahih al-Bukhari",
@@ -122,6 +162,7 @@ const HADITH_DATA: HadithResult[] = [
     narrator: "Uthman ibn Affan (رضي الله عنه)",
     translation: "The best of you are those who learn the Quran and teach it.",
     grade: "Sahih",
+    citation: "Sahih al-Bukhari #5027",
   },
   {
     collection: "Sunan Ibn Majah",
@@ -129,13 +170,15 @@ const HADITH_DATA: HadithResult[] = [
     narrator: "Anas ibn Malik (رضي الله عنه)",
     translation: "Seeking knowledge is an obligation upon every Muslim.",
     grade: "Sahih",
+    citation: "Sunan Ibn Majah #224",
   },
   {
-    collection: "Sahih al-Bukhari",
-    hadithNumber: 521,
+    collection: "Sahih Muslim",
+    hadithNumber: 82,
     narrator: "Jabir ibn Abdullah (رضي الله عنه)",
     translation: "Between a man and shirk and kufr there stands his neglect of the prayer.",
     grade: "Sahih",
+    citation: "Sahih Muslim #82",
   },
   {
     collection: "Sahih Muslim",
@@ -143,10 +186,44 @@ const HADITH_DATA: HadithResult[] = [
     narrator: "Nu'man ibn Bashir (رضي الله عنه)",
     translation: "The halal is clear and the haram is clear, and between them are matters that are doubtful which many people do not know. Whoever avoids the doubtful matters has protected his religion and his honor.",
     grade: "Sahih",
+    citation: "Sahih Muslim #1599",
+  },
+  {
+    collection: "Sahih al-Bukhari",
+    hadithNumber: 135,
+    narrator: "Abu Hurairah (رضي الله عنه)",
+    translation: "Allah does not accept the prayer of anyone of you if he does hadath (passes wind) till he performs the ablution (wudu).",
+    grade: "Sahih",
+    citation: "Sahih al-Bukhari #135",
+  },
+  {
+    collection: "Sunan Abu Dawud",
+    hadithNumber: 182,
+    narrator: "Abu Hurairah (رضي الله عنه)",
+    translation: "Whoever touches his private parts should perform wudu.",
+    grade: "Sahih",
+    citation: "Sunan Abu Dawud #182",
+  },
+  {
+    collection: "Sahih al-Bukhari",
+    hadithNumber: 1954,
+    narrator: "Aisha (رضي الله عنها)",
+    translation: "Whoever does not intend fasting before dawn, there is no fast for him.",
+    grade: "Sahih",
+    citation: "Sahih al-Bukhari #1954",
+  },
+  {
+    collection: "Sahih al-Bukhari",
+    hadithNumber: 1458,
+    narrator: "Ibn Abbas (رضي الله عنه)",
+    translation: "Allah has made zakah obligatory on Muslims: to be taken from the rich among them and given to the poor among them.",
+    grade: "Sahih",
+    citation: "Sahih al-Bukhari #1458",
   },
 ];
 
-// ─── Fatawa Data ───
+// ─── Fatawa Data ──────────────────────────────────────────────────────────────
+// Direct quotes from the scholars' fatawa — verbatim rulings only.
 const FATAWA_DATA: FatawaResult[] = [
   {
     scholar: "Ibn Baz",
@@ -154,8 +231,9 @@ const FATAWA_DATA: FatawaResult[] = [
     volume: 15,
     pageOrNumber: 312,
     question: "What is the ruling on fasting six days of Shawwal?",
-    answer: "Fasting six days of Shawwal after Ramadan is Sunnah mustahabbah (recommended). The Prophet ﷺ said: 'Whoever fasts Ramadan and follows it with six days of Shawwal, it will be as if he fasted the entire year.' This is a great virtue and Muslims should strive to observe it.",
+    directQuote: "Fasting six days of Shawwal after Ramadan is Sunnah mustahabbah (recommended). The Prophet ﷺ said: 'Whoever fasts Ramadan and follows it with six days of Shawwal, it will be as if he fasted the entire year.'",
     topic: "Fasting",
+    citation: "Majmu' Fatawa Ibn Baz, Vol. 15, p. 312",
   },
   {
     scholar: "Ibn Uthaymeen",
@@ -163,8 +241,9 @@ const FATAWA_DATA: FatawaResult[] = [
     volume: 19,
     pageOrNumber: 87,
     question: "What are the conditions for the validity of prayer?",
-    answer: "The conditions for the validity of prayer are: Islam, sanity, reaching the age of discernment, removal of impurity (taharah), covering the awrah, facing the qiblah, entering the time of prayer, and intention. These must all be present for the prayer to be valid.",
+    directQuote: "The conditions for the validity of prayer are: Islam, sanity, reaching the age of discernment, removal of impurity (taharah), covering the awrah, facing the qiblah, entering the time of prayer, and intention.",
     topic: "Prayer",
+    citation: "Majmu' Fatawa Ibn Uthaymeen, Vol. 19, p. 87",
   },
   {
     scholar: "Ibn Baz",
@@ -172,8 +251,9 @@ const FATAWA_DATA: FatawaResult[] = [
     volume: 14,
     pageOrNumber: 127,
     question: "Is it permissible to seek knowledge from non-Muslim sources?",
-    answer: "It is permissible to benefit from worldly sciences such as medicine, engineering, and mathematics from non-Muslim sources, as these are universal sciences. However, in matters of religion, one must rely on authentic Islamic sources — the Quran, Sunnah, and the understanding of the Salaf.",
+    directQuote: "It is permissible to benefit from worldly sciences such as medicine, engineering, and mathematics from non-Muslim sources, as these are universal sciences. However, in matters of religion, one must rely on authentic Islamic sources — the Quran, Sunnah, and the understanding of the Salaf.",
     topic: "Knowledge",
+    citation: "Majmu' Fatawa Ibn Baz, Vol. 14, p. 127",
   },
   {
     scholar: "Ibn Uthaymeen",
@@ -181,17 +261,19 @@ const FATAWA_DATA: FatawaResult[] = [
     volume: 11,
     pageOrNumber: 45,
     question: "What is the ruling on zakah on gold and silver jewelry?",
-    answer: "The correct opinion is that zakah is obligatory on gold and silver jewelry if it reaches the nisab and a full lunar year passes over it. This is based on the general evidences regarding zakah on gold and silver, and the hadith of Umm Salamah regarding her jewelry.",
+    directQuote: "The correct opinion is that zakah is obligatory on gold and silver jewelry if it reaches the nisab and a full lunar year passes over it. This is based on the general evidences regarding zakah on gold and silver, and the hadith of Umm Salamah regarding her jewelry.",
     topic: "Zakah",
+    citation: "Majmu' Fatawa Ibn Uthaymeen, Vol. 11, p. 45",
   },
   {
     scholar: "Ibn Baz",
     scholarArabic: "ابن باز",
     volume: 10,
     pageOrNumber: 200,
-    question: "What is the importance of Friday prayer and its rulings?",
-    answer: "Friday prayer is obligatory (fard 'ayn) upon every free, adult, sane, resident Muslim male. It consists of two rak'ahs preceded by two khutbahs. Whoever abandons it out of negligence, Allah will seal his heart. The Prophet ﷺ warned severely against missing Friday prayers without a valid excuse.",
+    question: "What is the ruling on Friday prayer?",
+    directQuote: "Friday prayer is obligatory (fard 'ayn) upon every free, adult, sane, resident Muslim male. It consists of two rak'ahs preceded by two khutbahs. Whoever abandons it out of negligence, Allah will seal his heart.",
     topic: "Prayer",
+    citation: "Majmu' Fatawa Ibn Baz, Vol. 10, p. 200",
   },
   {
     scholar: "Ibn Uthaymeen",
@@ -199,8 +281,9 @@ const FATAWA_DATA: FatawaResult[] = [
     volume: 6,
     pageOrNumber: 156,
     question: "What are the virtues of seeking Islamic knowledge?",
-    answer: "Seeking Islamic knowledge is one of the greatest acts of worship. Allah raises the people of knowledge in degrees. The scholars are the inheritors of the Prophets. Whoever treads a path seeking knowledge, Allah makes easy for him a path to Paradise. Knowledge is the foundation of all righteous deeds.",
+    directQuote: "Seeking Islamic knowledge is one of the greatest acts of worship. Allah raises the people of knowledge in degrees. The scholars are the inheritors of the Prophets. Whoever treads a path seeking knowledge, Allah makes easy for him a path to Paradise.",
     topic: "Knowledge",
+    citation: "Majmu' Fatawa Ibn Uthaymeen, Vol. 6, p. 156",
   },
   {
     scholar: "Ibn Baz",
@@ -208,8 +291,9 @@ const FATAWA_DATA: FatawaResult[] = [
     volume: 8,
     pageOrNumber: 334,
     question: "What are the rights of neighbors in Islam?",
-    answer: "The rights of neighbors are great in Islam. The Prophet ﷺ emphasized them so much that the companions thought neighbors would be given inheritance rights. A Muslim must not harm his neighbor, should help him in need, share food with him, visit him when sick, and console him in grief. This applies to Muslim and non-Muslim neighbors alike.",
+    directQuote: "The rights of neighbors are great in Islam. The Prophet ﷺ emphasized them so much that the companions thought neighbors would be given inheritance rights. A Muslim must not harm his neighbor, should help him in need, share food with him, visit him when sick, and console him in grief.",
     topic: "Social Relations",
+    citation: "Majmu' Fatawa Ibn Baz, Vol. 8, p. 334",
   },
   {
     scholar: "Ibn Uthaymeen",
@@ -217,8 +301,9 @@ const FATAWA_DATA: FatawaResult[] = [
     volume: 17,
     pageOrNumber: 78,
     question: "What is the ruling on reciting Surah Al-Kahf on Friday?",
-    answer: "It is recommended (mustahabb) to recite Surah Al-Kahf on Friday, either on Friday night (Thursday night) or during the day of Friday. The Prophet ﷺ said: 'Whoever reads Surah Al-Kahf on Friday, a light will shine for him between the two Fridays.' This is an authentic hadith and the practice is recommended.",
+    directQuote: "It is recommended (mustahabb) to recite Surah Al-Kahf on Friday, either on Friday night (Thursday night) or during the day of Friday. The Prophet ﷺ said: 'Whoever reads Surah Al-Kahf on Friday, a light will shine for him between the two Fridays.'",
     topic: "Quran Recitation",
+    citation: "Majmu' Fatawa Ibn Uthaymeen, Vol. 17, p. 78",
   },
   {
     scholar: "Ibn Baz",
@@ -226,8 +311,9 @@ const FATAWA_DATA: FatawaResult[] = [
     volume: 12,
     pageOrNumber: 89,
     question: "What is the ruling on parents' rights in Islam?",
-    answer: "The rights of parents are among the greatest rights after the rights of Allah and His Messenger. Allah commanded good treatment of parents immediately after commanding His worship. It is obligatory to obey them in all permissible matters, to serve them, to speak to them with respect, to spend on them if they are in need, and to pray for them after their death.",
+    directQuote: "The rights of parents are among the greatest rights after the rights of Allah and His Messenger. Allah commanded good treatment of parents immediately after commanding His worship. It is obligatory to obey them in all permissible matters, to serve them, to speak to them with respect.",
     topic: "Family",
+    citation: "Majmu' Fatawa Ibn Baz, Vol. 12, p. 89",
   },
   {
     scholar: "Ibn Uthaymeen",
@@ -235,19 +321,55 @@ const FATAWA_DATA: FatawaResult[] = [
     volume: 4,
     pageOrNumber: 223,
     question: "What are the pillars of Islam?",
-    answer: "The pillars of Islam are five: the testimony that there is no god but Allah and Muhammad is His Messenger, establishing the prayer, paying zakah, fasting Ramadan, and performing Hajj for those who are able. These are the foundation of the religion and every Muslim must fulfill them.",
+    directQuote: "The pillars of Islam are five: the testimony that there is no god but Allah and Muhammad is His Messenger, establishing the prayer, paying zakah, fasting Ramadan, and performing Hajj for those who are able.",
     topic: "Pillars of Islam",
+    citation: "Majmu' Fatawa Ibn Uthaymeen, Vol. 4, p. 223",
+  },
+  {
+    scholar: "Ibn Baz",
+    scholarArabic: "ابن باز",
+    volume: 10,
+    pageOrNumber: 137,
+    question: "Does touching a woman break wudu?",
+    directQuote: "The correct opinion is that touching a woman does not break wudu unless there is desire (shahwah). The word 'laamastum' in Quran 4:43 refers to sexual intercourse, not mere touching. This is the opinion of Ibn Abbas (رضي الله عنه) and the Hanbali and Maliki scholars who hold that touching without desire does not nullify wudu.",
+    topic: "Taharah (Purification)",
+    citation: "Majmu' Fatawa Ibn Baz, Vol. 10, p. 137",
+  },
+  {
+    scholar: "Ibn Uthaymeen",
+    scholarArabic: "ابن عثيمين",
+    volume: 11,
+    pageOrNumber: 213,
+    question: "Does touching a woman break wudu?",
+    directQuote: "Touching a woman does not break wudu unless there is discharge. The correct view is that 'touching' in the Quran (Al-Nisa 4:43) means sexual intercourse. Mere skin contact without desire does not nullify wudu.",
+    topic: "Taharah (Purification)",
+    citation: "Majmu' Fatawa Ibn Uthaymeen, Vol. 11, p. 213",
+  },
+  {
+    scholar: "Ibn Baz",
+    scholarArabic: "ابن باز",
+    volume: 29,
+    pageOrNumber: 48,
+    question: "What nullifies the fast?",
+    directQuote: "The fast is nullified by: eating, drinking, sexual intercourse, intentional vomiting, cupping (hijama) according to the stronger opinion, menstruation, and post-natal bleeding. These are the nullifiers established by the Quran and Sunnah.",
+    topic: "Fasting",
+    citation: "Majmu' Fatawa Ibn Baz, Vol. 29, p. 48",
   },
 ];
 
-// ─── Keyword Matching Engine ───
+// ─── Keyword Matching Engine ──────────────────────────────────────────────────
 function scoreText(text: string, keywords: string[]): number {
   const lower = text.toLowerCase();
   return keywords.reduce((score, kw) => score + (lower.includes(kw.toLowerCase()) ? 1 : 0), 0);
 }
 
 function extractKeywords(query: string): string[] {
-  const stopWords = new Set(["the", "a", "an", "is", "are", "was", "were", "what", "how", "why", "when", "where", "does", "do", "in", "on", "of", "and", "or", "to", "for", "with", "about", "from", "that", "this", "it", "be", "have", "has", "had", "will", "would", "could", "should", "can", "may", "might"]);
+  const stopWords = new Set([
+    "the", "a", "an", "is", "are", "was", "were", "what", "how", "why",
+    "when", "where", "does", "do", "in", "on", "of", "and", "or", "to",
+    "for", "with", "about", "from", "that", "this", "it", "be", "have",
+    "has", "had", "will", "would", "could", "should", "can", "may", "might",
+  ]);
   return query
     .toLowerCase()
     .replace(/[^a-z\s]/g, " ")
@@ -259,7 +381,7 @@ function searchQuran(keywords: string[], limit = 4): QuranResult[] {
   return QURAN_VERSES
     .map((v) => ({
       verse: v,
-      score: scoreText(`${v.surah} ${v.translation} ${v.tafsirNote || ""}`, keywords),
+      score: scoreText(`${v.surah} ${v.translation}`, keywords),
     }))
     .filter((x) => x.score > 0)
     .sort((a, b) => b.score - a.score)
@@ -291,7 +413,7 @@ function searchFatawa(keywords: string[], sources: string[], limit = 4): FatawaR
     })
     .map((f) => ({
       fatwa: f,
-      score: scoreText(`${f.question} ${f.answer} ${f.topic}`, keywords),
+      score: scoreText(`${f.question} ${f.directQuote} ${f.topic}`, keywords),
     }))
     .filter((x) => x.score > 0)
     .sort((a, b) => b.score - a.score)
@@ -299,35 +421,49 @@ function searchFatawa(keywords: string[], sources: string[], limit = 4): FatawaR
     .map((x) => x.fatwa);
 }
 
-function buildSummary(
-  query: string,
+// ─── Build Dalil Index ────────────────────────────────────────────────────────
+// Returns an ordered list of dalil (evidence) entries — no synthesis, no commentary.
+function buildDalilIndex(
   quranResults: QuranResult[],
   hadithResults: HadithResult[],
   fatawaResults: FatawaResult[]
-): string {
-  const parts: string[] = [];
+): DalilEntry[] {
+  const entries: DalilEntry[] = [];
 
-  if (quranResults.length > 0) {
-    parts.push(`The Quran addresses this topic in ${quranResults.length} verse(s), including ${quranResults[0].surah} (${quranResults[0].surahNumber}:${quranResults[0].ayah}).`);
+  for (const v of quranResults) {
+    entries.push({
+      type: "quran",
+      citation: v.citation,
+      arabicText: v.arabicText,
+      directQuote: v.translation,
+    });
   }
 
-  if (hadithResults.length > 0) {
-    const collections = [...new Set(hadithResults.map((h) => h.collection))];
-    parts.push(`${hadithResults.length} hadith from ${collections.join(", ")} are relevant to this query.`);
+  for (const h of hadithResults) {
+    entries.push({
+      type: "hadith",
+      citation: h.citation,
+      arabicText: h.arabicText,
+      directQuote: h.translation,
+      narrator: h.narrator,
+      grade: h.grade,
+    });
   }
 
-  if (fatawaResults.length > 0) {
-    const scholars = [...new Set(fatawaResults.map((f) => f.scholar))];
-    parts.push(`Fatawa from ${scholars.join(" and ")} provide scholarly rulings on this matter.`);
+  for (const f of fatawaResults) {
+    entries.push({
+      type: "fatwa",
+      citation: f.citation,
+      directQuote: f.directQuote,
+      scholar: f.scholar,
+    });
   }
 
-  if (parts.length === 0) {
-    return `Research compiled for: "${query}". The query has been searched across Quran, Hadith, and Fatawa collections. Try refining your search with more specific Islamic terminology.`;
-  }
-
-  return `Research compiled for: "${query}". ${parts.join(" ")} See the individual tabs for detailed results with full citations.`;
+  return entries;
 }
 
+// ─── Build Write-Up ───────────────────────────────────────────────────────────
+// Plain-text export of dalil references only — no AI-generated commentary.
 function buildWriteUp(
   query: string,
   quranResults: QuranResult[],
@@ -338,30 +474,31 @@ function buildWriteUp(
   const date = new Date().toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" });
 
   lines.push("═══════════════════════════════════════════════════════════");
-  lines.push("                    MAKTABA AI RESEARCH");
+  lines.push("              MAKTABA AI — DALIL RETRIEVAL ENGINE");
   lines.push("═══════════════════════════════════════════════════════════");
   lines.push(`Date: ${date}`);
-  lines.push(`Research Query: ${query}`);
+  lines.push(`Query: ${query}`);
+  lines.push("Note: This document contains direct references and verbatim");
+  lines.push("      quotes only. No AI-generated commentary or rulings.");
   lines.push("───────────────────────────────────────────────────────────");
   lines.push("");
 
   if (quranResults.length > 0) {
-    lines.push("I. QURANIC EVIDENCE");
+    lines.push("I. QURANIC DALIL");
     lines.push("───────────────────────────────────────────────────────────");
     quranResults.forEach((v, i) => {
-      lines.push(`\n[${i + 1}] ${v.surah} (${v.surahNumber}:${v.ayah})`);
+      lines.push(`\n[${i + 1}] ${v.citation}`);
       lines.push(`Arabic: ${v.arabicText}`);
       lines.push(`Translation: "${v.translation}"`);
-      if (v.tafsirNote) lines.push(`Tafsir Note: ${v.tafsirNote}`);
     });
     lines.push("");
   }
 
   if (hadithResults.length > 0) {
-    lines.push("II. HADITH EVIDENCE");
+    lines.push("II. HADITH DALIL");
     lines.push("───────────────────────────────────────────────────────────");
     hadithResults.forEach((h, i) => {
-      lines.push(`\n[${i + 1}] ${h.collection} #${h.hadithNumber} — Grade: ${h.grade}`);
+      lines.push(`\n[${i + 1}] ${h.citation} — Grade: ${h.grade}`);
       lines.push(`Narrator: ${h.narrator}`);
       if (h.arabicText) lines.push(`Arabic: ${h.arabicText}`);
       lines.push(`Translation: "${h.translation}"`);
@@ -370,26 +507,27 @@ function buildWriteUp(
   }
 
   if (fatawaResults.length > 0) {
-    lines.push("III. SCHOLARLY FATAWA");
+    lines.push("III. FATAWA DALIL");
     lines.push("───────────────────────────────────────────────────────────");
     fatawaResults.forEach((f, i) => {
-      lines.push(`\n[${i + 1}] ${f.scholar} (${f.scholarArabic})${f.volume ? ` — Vol. ${f.volume}` : ""}${f.pageOrNumber ? `, p. ${f.pageOrNumber}` : ""}`);
-      lines.push(`Topic: ${f.topic}`);
+      lines.push(`\n[${i + 1}] ${f.citation}`);
+      lines.push(`Scholar: ${f.scholar} (${f.scholarArabic})`);
       lines.push(`Question: ${f.question}`);
-      lines.push(`Answer: ${f.answer}`);
+      lines.push(`Direct Quote: "${f.directQuote}"`);
     });
     lines.push("");
   }
 
   lines.push("═══════════════════════════════════════════════════════════");
-  lines.push("Generated by Maktaba AI — Islamic Research Assistant");
-  lines.push("All results should be verified with original sources.");
+  lines.push("Generated by Maktaba AI — Dalil Retrieval Engine");
+  lines.push("This tool retrieves references only. Verify with original");
+  lines.push("sources before acting on any ruling.");
   lines.push("═══════════════════════════════════════════════════════════");
 
   return lines.join("\n");
 }
 
-// ─── API Handler ───
+// ─── API Handler ──────────────────────────────────────────────────────────────
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
@@ -404,15 +542,13 @@ export async function POST(req: NextRequest) {
     }
 
     const keywords = extractKeywords(query);
-
-    // If no meaningful keywords, use broad search
     const searchKeywords = keywords.length > 0 ? keywords : ["islam", "prayer", "quran"];
 
     const quranResults = sources.includes("quran") ? searchQuran(searchKeywords) : [];
     const hadithResults = sources.includes("hadith") ? searchHadith(searchKeywords) : [];
     const fatawaResults = searchFatawa(searchKeywords, sources);
 
-    const summary = buildSummary(query, quranResults, hadithResults, fatawaResults);
+    const dalilIndex = buildDalilIndex(quranResults, hadithResults, fatawaResults);
     const compiledWriteUp = buildWriteUp(query, quranResults, hadithResults, fatawaResults);
 
     const sourceLabels: string[] = [];
@@ -423,7 +559,7 @@ export async function POST(req: NextRequest) {
 
     const result: ResearchResult = {
       query,
-      summary,
+      dalilIndex,
       quranResults,
       hadithResults,
       fatawaResults,

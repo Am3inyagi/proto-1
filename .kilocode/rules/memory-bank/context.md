@@ -86,3 +86,4 @@ export async function GET() {
 |------|---------|
 | Initial | Template created with base setup |
 | 2026-02-21 | Built Maktaba AI — full Islamic Research Tool with Quran, Hadith, Fatawa (Ibn Baz & Ibn Uthaymeen), AI research API, compiled write-up export |
+| 2026-02-21 | Refactored to Dalil Retrieval Engine — removed AI-generated summaries/commentary; engine now returns only direct quotes + citations; added DalilIndex type, dalilIndex API field, Dalil Index tab in UI, updated all copy to reflect retrieval-only purpose |

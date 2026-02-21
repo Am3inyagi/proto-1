@@ -5,25 +5,25 @@ import Footer from "@/components/layout/Footer";
 const features = [
   {
     icon: "📖",
-    title: "Quran Research",
+    title: "Quranic Dalil",
     description:
-      "Search and cross-reference Quranic verses with tafsir. Find thematic connections across surahs and explore scholarly interpretations.",
+      "Retrieve Quranic ayat by topic. Returns the Arabic text and verbatim translation — no editorial commentary added.",
     href: "/quran",
-    badge: "6,236 Verses",
+    badge: "Direct Quotes",
   },
   {
     icon: "📜",
-    title: "Hadith Collections",
+    title: "Hadith Dalil",
     description:
-      "Access authenticated hadith from Sahih al-Bukhari, Sahih Muslim, Sunan Abu Dawud, Tirmidhi, and more with chain of narration analysis.",
+      "Retrieve authenticated hadith from Sahih al-Bukhari, Sahih Muslim, Sunan Abu Dawud, and more — with full chain reference and grade.",
     href: "/hadith",
-    badge: "60,000+ Hadith",
+    badge: "Graded Hadith",
   },
   {
     icon: "⚖️",
     title: "Fatawa Ibn Baz",
     description:
-      "Comprehensive collection of rulings from Sheikh Abd al-Aziz ibn Baz, one of the most prominent scholars of the 20th century.",
+      "Direct quotes from the rulings of Sheikh Abd al-Aziz ibn Baz with volume and page citation from Majmu' Fatawa.",
     href: "/fatawa?scholar=ibn-baz",
     badge: "Majmu' Fatawa",
   },
@@ -31,23 +31,23 @@ const features = [
     icon: "🕌",
     title: "Fatawa Ibn Uthaymeen",
     description:
-      "Extensive rulings and explanations from Sheikh Muhammad ibn Salih al-Uthaymeen covering fiqh, aqeedah, and contemporary issues.",
+      "Direct quotes from the rulings of Sheikh Muhammad ibn Salih al-Uthaymeen with volume and page citation from Majmu' Fatawa.",
     href: "/fatawa?scholar=ibn-uthaymeen",
     badge: "Majmu' Fatawa",
   },
   {
-    icon: "🔍",
-    title: "AI Research Assistant",
+    icon: "◈",
+    title: "Dalil Index",
     description:
-      "Ask complex research questions and receive compiled answers drawing from Quran, Sunnah, and Fatawa simultaneously with source citations.",
+      "All retrieved references displayed in a unified index — Quran, Hadith, and Fatawa together, ordered by source type.",
     href: "/research",
-    badge: "AI-Powered",
+    badge: "References Only",
   },
   {
     icon: "📋",
-    title: "Compile & Export",
+    title: "Export Citations",
     description:
-      "Compile research findings into structured write-ups. Export formatted documents with full citations for academic and scholarly use.",
+      "Export all retrieved dalil as a plain-text document with full citations. No AI commentary — only what the sources say.",
     href: "/research",
     badge: "Export Ready",
   },
@@ -56,15 +56,15 @@ const features = [
 const stats = [
   { value: "6,236", label: "Quranic Verses" },
   { value: "60K+", label: "Hadith" },
-  { value: "2", label: "Major Fatawa Collections" },
-  { value: "AI", label: "Powered Research" },
+  { value: "2", label: "Fatawa Collections" },
+  { value: "0", label: "AI-Generated Rulings" },
 ];
 
 const sampleQueries = [
-  "What does the Quran and Sunnah say about the importance of seeking knowledge?",
-  "Compile rulings on zakah al-fitr from Ibn Baz and Ibn Uthaymeen",
-  "Find all hadith related to the virtues of Friday prayer",
-  "What are the conditions of valid prayer according to major scholars?",
+  "Does touching a woman break wudu?",
+  "What are the nullifiers of the fast?",
+  "Dalil for the obligation of Friday prayer",
+  "Quran and hadith on the rights of parents",
 ];
 
 export default function Home() {
@@ -88,18 +88,18 @@ export default function Home() {
             <div className="text-center max-w-4xl mx-auto">
               <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-900/50 border border-emerald-700/50 text-emerald-400 text-xs font-medium mb-6">
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 pulse-green" />
-                AI-Powered Islamic Research Tool
+                Dalil Retrieval Engine — References Only
               </div>
 
               <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold text-white mb-6 leading-tight">
-                Research Quran, Sunnah &{" "}
-                <span className="gold-shimmer">Major Fatawa</span>
+                Find the{" "}
+                <span className="gold-shimmer">Dalil</span>
                 <br />
-                with AI Precision
+                Not an AI Opinion
               </h1>
 
               <p className="text-lg text-emerald-300/70 mb-10 max-w-2xl mx-auto leading-relaxed">
-                Designed for Islamic scholars and researchers. Search across the Holy Quran, authenticated Hadith collections, and the major Fatawa of Sheikh Ibn Baz and Sheikh Ibn Uthaymeen — all in one place.
+                Ask a fiqh question — get back direct quotes from the Quran, authenticated Hadith, and the Fatawa of Ibn Baz and Ibn Uthaymeen. No AI-generated rulings. No commentary. Only what the sources say.
               </p>
 
               <div className="flex flex-col sm:flex-row gap-4 justify-center">
@@ -107,7 +107,7 @@ export default function Home() {
                   href="/research"
                   className="px-8 py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-base transition-colors shadow-lg shadow-emerald-900/50"
                 >
-                  Start Researching →
+                  Find Dalil →
                 </Link>
                 <Link
                   href="/fatawa"
@@ -137,7 +137,7 @@ export default function Home() {
         <section className="py-12 border-y border-emerald-900/30 bg-emerald-950/20">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <p className="text-center text-emerald-600 text-sm mb-6 uppercase tracking-wider font-medium">
-              Example Research Queries
+              Example Queries — Returns Direct Dalil
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               {sampleQueries.map((query, i) => (
@@ -161,10 +161,10 @@ export default function Home() {
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="text-center mb-12">
               <h2 className="text-3xl font-bold text-white mb-3">
-                Everything a Scholar Needs
+                What the Engine Retrieves
               </h2>
               <p className="text-emerald-400/70 max-w-xl mx-auto">
-                Comprehensive Islamic knowledge sources unified under one intelligent research platform.
+                Direct quotes and citations from primary Islamic sources — no AI interpretation added.
               </p>
             </div>
 
@@ -196,25 +196,25 @@ export default function Home() {
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="text-center mb-12">
               <h2 className="text-3xl font-bold text-white mb-3">How It Works</h2>
-              <p className="text-emerald-400/70">Simple, powerful research in three steps</p>
+              <p className="text-emerald-400/70">Retrieval in three steps — no AI opinions generated</p>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
               {[
                 {
                   step: "01",
-                  title: "Ask Your Question",
-                  desc: "Type your research question in Arabic or English. The AI understands Islamic terminology and scholarly context.",
+                  title: "Enter Your Question",
+                  desc: "Type a fiqh question in English or Arabic. The engine extracts keywords and searches primary sources.",
                 },
                 {
                   step: "02",
-                  title: "AI Searches All Sources",
-                  desc: "Simultaneously searches Quran, Hadith collections, and Fatawa from Ibn Baz and Ibn Uthaymeen.",
+                  title: "Engine Retrieves Dalil",
+                  desc: "Searches Quran, Hadith collections, and Fatawa from Ibn Baz and Ibn Uthaymeen for matching direct quotes.",
                 },
                 {
                   step: "03",
-                  title: "Compile & Export",
-                  desc: "Review compiled results with full citations. Export as a structured write-up for your research or publication.",
+                  title: "Review & Export Citations",
+                  desc: "All retrieved dalil displayed with full citations. Export as a plain-text document — no AI commentary included.",
                 },
               ].map((item) => (
                 <div key={item.step} className="text-center">
@@ -237,16 +237,16 @@ export default function Home() {
             </p>
             <p className="text-emerald-600 text-sm mb-8">&ldquo;And say: My Lord, increase me in knowledge.&rdquo; — Quran 20:114</p>
             <h2 className="text-3xl font-bold text-white mb-4">
-              Begin Your Research Today
+              Find the Dalil
             </h2>
             <p className="text-emerald-400/70 mb-8">
-              Join Islamic scholars using AI to deepen their understanding and compile comprehensive research.
+              Enter any fiqh question and retrieve direct quotes from Quran, Hadith, and the Fatawa of Ibn Baz and Ibn Uthaymeen — with full citations.
             </p>
             <Link
               href="/research"
               className="inline-flex items-center gap-2 px-8 py-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-base transition-colors shadow-lg shadow-emerald-900/50"
             >
-              Open Research Tool
+              Open Dalil Engine
               <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7l5 5m0 0l-5 5m5-5H6" />
               </svg>

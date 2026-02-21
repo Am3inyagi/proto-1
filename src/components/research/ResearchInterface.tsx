@@ -11,13 +11,14 @@ const SOURCE_OPTIONS = [
   { id: "ibn-uthaymeen", label: "Ibn Uthaymeen Fatawa", icon: "🕌" },
 ];
 
+// Queries that demonstrate the retrieval-only purpose of the engine
 const SUGGESTED_QUERIES = [
-  "What are the pillars of Islam according to Quran and Sunnah?",
-  "Compile rulings on fasting in Ramadan from Ibn Baz and Ibn Uthaymeen",
-  "Hadith about the importance of prayer at its appointed time",
-  "What does the Quran say about dealing with parents?",
-  "Rulings on zakah — when is it obligatory?",
-  "Virtues of reciting Surah Al-Kahf on Friday",
+  "Does touching a woman break wudu?",
+  "What are the nullifiers of the fast?",
+  "Dalil for the obligation of Friday prayer",
+  "Quran and hadith on the rights of parents",
+  "What is the ruling on zakah on gold jewelry?",
+  "Hadith on the importance of seeking knowledge",
 ];
 
 export default function ResearchInterface() {
@@ -70,7 +71,7 @@ export default function ResearchInterface() {
 
       if (!response.ok) {
         const data = await response.json();
-        throw new Error(data.error || "Research failed. Please try again.");
+        throw new Error(data.error || "Retrieval failed. Please try again.");
       }
 
       const data: ResearchResult = await response.json();
@@ -94,7 +95,7 @@ export default function ResearchInterface() {
       <form onSubmit={handleSubmit} className="rounded-2xl bg-[#0a1410] border border-emerald-900/50 overflow-hidden">
         {/* Source Selector */}
         <div className="px-4 pt-4 pb-3 border-b border-emerald-900/40">
-          <p className="text-xs text-emerald-600 mb-2 uppercase tracking-wider font-medium">Search Sources</p>
+          <p className="text-xs text-emerald-600 mb-2 uppercase tracking-wider font-medium">Retrieve From</p>
           <div className="flex flex-wrap gap-2">
             {SOURCE_OPTIONS.map((source) => (
               <button
@@ -124,7 +125,7 @@ export default function ResearchInterface() {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             onKeyDown={handleKeyDown}
-            placeholder="Ask your research question in English or Arabic…&#10;&#10;e.g. What does the Quran and Sunnah say about the rights of neighbors?"
+            placeholder="Enter your question — the engine returns direct quotes and citations only.&#10;&#10;e.g. Does touching a woman break wudu?"
             className="w-full bg-transparent text-white placeholder-emerald-700 text-sm resize-none outline-none min-h-[100px] max-h-[300px] leading-relaxed"
             rows={4}
           />
@@ -133,7 +134,8 @@ export default function ResearchInterface() {
         {/* Footer */}
         <div className="px-4 pb-4 flex items-center justify-between gap-4">
           <p className="text-xs text-emerald-700">
-            Press <kbd className="px-1.5 py-0.5 rounded bg-emerald-900/50 border border-emerald-800/50 text-emerald-500">Ctrl+Enter</kbd> to search
+            Returns <span className="text-emerald-600 font-medium">references only</span> — no AI-generated rulings ·{" "}
+            <kbd className="px-1.5 py-0.5 rounded bg-emerald-900/50 border border-emerald-800/50 text-emerald-500">Ctrl+Enter</kbd>
           </p>
           <button
             type="submit"
@@ -146,14 +148,14 @@ export default function ResearchInterface() {
                   <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
                   <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
                 </svg>
-                Researching…
+                Retrieving…
               </>
             ) : (
               <>
                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                 </svg>
-                Research
+                Find Dalil
               </>
             )}
           </button>
@@ -173,14 +175,14 @@ export default function ResearchInterface() {
           <div className="flex flex-col items-center gap-4">
             <div className="w-12 h-12 rounded-full border-2 border-emerald-700 border-t-emerald-400 animate-spin" />
             <div className="text-center">
-              <p className="text-emerald-300 font-medium mb-1">Searching Islamic Sources…</p>
-              <p className="text-emerald-600 text-sm">Compiling from Quran, Hadith, and Fatawa collections</p>
+              <p className="text-emerald-300 font-medium mb-1">Retrieving Dalil…</p>
+              <p className="text-emerald-600 text-sm">Searching for direct quotes and citations</p>
             </div>
             <div className="flex gap-2 mt-2">
               {selectedSources.map((src) => {
                 const s = SOURCE_OPTIONS.find((o) => o.id === src);
                 return (
-                  <span key={src} className="text-xs px-2 py-1 rounded-full bg-emerald-900/40 text-emerald-500 border border-emerald-800/40 pulse-green">
+                  <span key={src} className="text-xs px-2 py-1 rounded-full bg-emerald-900/40 text-emerald-500 border border-emerald-800/40">
                     {s?.icon} {s?.label}
                   </span>
                 );
@@ -196,7 +198,7 @@ export default function ResearchInterface() {
       {/* Suggested Queries (shown when no result) */}
       {!result && !isLoading && (
         <div>
-          <p className="text-xs text-emerald-600 uppercase tracking-wider font-medium mb-3">Suggested Research Topics</p>
+          <p className="text-xs text-emerald-600 uppercase tracking-wider font-medium mb-3">Example Queries</p>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
             {SUGGESTED_QUERIES.map((q, i) => (
               <button
