@@ -532,12 +532,77 @@ const FATAWA_DATA: FatawaResult[] = [
     topic: "Fasting",
     citation: "Majmu' Fatawa Ibn Baz, Vol. 29, p. 48",
   },
+  {
+    scholar: "Ibn Baz",
+    scholarArabic: "ابن باز",
+    volume: 15,
+    pageOrNumber: 256,
+    question: "What is Fidyah for breaking fast due to illness?",
+    directQuote: "For the person who is chronically ill and cannot fast at all, he must feed one poor person (miskeen) for each day he breaks the fast. This is called Fidyah. The feeding should be equivalent to half a sa' of the local staple food (about 1.5 kg of wheat or rice). This is based on the statement of Allah in Surah Al-Baqarah 2:184.",
+    topic: "Fasting - Fidyah",
+    citation: "Majmu' Fatawa Ibn Baz, Vol. 15, p. 256",
+  },
+  {
+    scholar: "Ibn Uthaymeen",
+    scholarArabic: "ابن عثيمين",
+    volume: 20,
+    pageOrNumber: 45,
+    question: "What is the ruling on Fidyah for the chronically ill?",
+    directQuote: "The chronically ill person who has no hope of recovery must feed one poor person for each day he cannot fast. This is the Fidyah. He does not have to make up the fasts later. The amount is half a sa' of wheat, rice, or dates per day. This is based on the verse of Ramadan where Allah mentions the concession for those who cannot fast.",
+    topic: "Fasting - Fidyah",
+    citation: "Majmu' Fatawa Ibn Uthaymeen, Vol. 20, p. 45",
+  },
+  {
+    scholar: "Ibn Baz",
+    scholarArabic: "ابن باز",
+    volume: 15,
+    pageOrNumber: 260,
+    question: "Can the Fidyah be given to the same poor person?",
+    directQuote: "Yes, it is permissible to give the Fidyah for all the days to one poor person, as long as it is given within the year. The purpose is to feed the poor, so distributing it among many is better but giving it to one is also valid.",
+    topic: "Fasting - Fidyah",
+    citation: "Majmu' Fatawa Ibn Baz, Vol. 15, p. 260",
+  },
+  {
+    scholar: "Ibn Uthaymeen",
+    scholarArabic: "ابن عثيمين",
+    volume: 20,
+    pageOrNumber: 48,
+    question: "Does the sick person need to make up fasts after recovery?",
+    directQuote: "If the person recovers from illness during the year, he must make up (qada) the missed fasts after recovery, and the Fidyah is no longer required for future days. However, the Fidyah he already gave for previous days is not required to be repeated.",
+    topic: "Fasting - Fidyah",
+    citation: "Majmu' Fatawa Ibn Uthaymeen, Vol. 20, p. 48",
+  },
 ];
 
 // ─── Keyword Matching Engine ──────────────────────────────────────────────────
 function scoreText(text: string, keywords: string[]): number {
   const lower = text.toLowerCase();
   return keywords.reduce((score, kw) => score + (lower.includes(kw.toLowerCase()) ? 1 : 0), 0);
+}
+
+// Score with topic prioritization - topic matches count 3x more
+function scoreTextWithTopic(text: string, topic: string, keywords: string[]): number {
+  const lowerText = text.toLowerCase();
+  const lowerTopic = topic.toLowerCase();
+  let score = 0;
+  
+  // First check if topic keywords are in the text
+  const topicKeywords = lowerTopic.split(/\s+/).filter(w => w.length > 2);
+  for (const tk of topicKeywords) {
+    if (lowerText.includes(tk)) score += 3; // Topic match is worth 3 points
+  }
+  
+  // Then check query keywords
+  for (const kw of keywords) {
+    if (lowerText.includes(kw.toLowerCase())) {
+      // If this keyword is already matched by topic, don't double count
+      if (!topicKeywords.some(tk => kw.toLowerCase().includes(tk))) {
+        score += 1;
+      }
+    }
+  }
+  
+  return score;
 }
 
 function extractKeywords(query: string): string[] {
@@ -590,7 +655,7 @@ function searchFatawa(keywords: string[], sources: string[], limit = 4): FatawaR
     })
     .map((f) => ({
       fatwa: f,
-      score: scoreText(`${f.question} ${f.directQuote} ${f.topic}`, keywords),
+      score: scoreTextWithTopic(`${f.question} ${f.directQuote}`, f.topic, keywords),
     }))
     .filter((x) => x.score > 0)
     .sort((a, b) => b.score - a.score)
@@ -612,7 +677,7 @@ function searchFiqhTexts(keywords: string[], sources: string[], limit = 4): Fiqh
     })
     .map((f) => ({
       entry: f,
-      score: scoreText(`${f.topic} ${f.directQuote} ${f.bookRef}`, keywords),
+      score: scoreTextWithTopic(`${f.topic} ${f.directQuote}`, f.topic, keywords),
     }))
     .filter((x) => x.score > 0)
     .sort((a, b) => b.score - a.score)
