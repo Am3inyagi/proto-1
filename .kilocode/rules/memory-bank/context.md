@@ -85,3 +85,4 @@ export async function GET() {
 | Date | Changes |
 |------|---------|
 | Initial | Template created with base setup |
+| 2026-02-21 | Built Maktaba AI — full Islamic Research Tool with Quran, Hadith, Fatawa (Ibn Baz & Ibn Uthaymeen), AI research API, compiled write-up export |
