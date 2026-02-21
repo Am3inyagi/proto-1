@@ -45,6 +45,8 @@ export default function ResearchResults({ result, query }: Props) {
     if (type === "fiqh") {
       if (madhhab === "Maliki") return { label: "Maliki", color: "bg-green-950/60 text-green-400 border-green-800/40" };
       if (madhhab === "Shafi'i") return { label: "Shafi'i", color: "bg-blue-950/60 text-blue-400 border-blue-800/40" };
+      if (madhhab === "Hanafi") return { label: "Hanafi", color: "bg-orange-950/60 text-orange-400 border-orange-800/40" };
+      if (madhhab === "Hambali") return { label: "Hambali", color: "bg-red-950/60 text-red-400 border-red-800/40" };
     }
     return { label: "Fatwa", color: "bg-purple-950/60 text-purple-400 border-purple-800/40" };
   };
@@ -52,6 +54,8 @@ export default function ResearchResults({ result, query }: Props) {
   const madhhabBadge = (madhhab: string) => {
     if (madhhab === "Maliki") return "bg-green-950/50 text-green-400 border-green-800/40";
     if (madhhab === "Shafi'i") return "bg-blue-950/50 text-blue-400 border-blue-800/40";
+    if (madhhab === "Hanafi") return "bg-orange-950/50 text-orange-400 border-orange-800/40";
+    if (madhhab === "Hambali") return "bg-red-950/50 text-red-400 border-red-800/40";
     return "bg-emerald-950/50 text-emerald-400 border-emerald-800/40";
   };
 
@@ -304,7 +308,7 @@ export default function ResearchResults({ result, query }: Props) {
         {activeTab === "fiqh" && (
           <div className="space-y-4">
             <p className="text-xs text-emerald-600 leading-relaxed mb-2">
-              Classical fiqh texts — Maliki and Shafi&apos;i madhhab positions clearly separated.
+              Classical fiqh texts — All four madhhab positions (Hanafi, Maliki, Shafi&apos;i, Hambali) clearly separated.
             </p>
             {result.fiqhTextResults.length === 0 ? (
               <p className="text-emerald-600 text-sm text-center py-8">
@@ -313,15 +317,21 @@ export default function ResearchResults({ result, query }: Props) {
             ) : (
               <>
                 {/* Group by madhhab */}
-                {(["Maliki", "Shafi'i"] as const).map((madhhab) => {
+                {(["Hanafi", "Maliki", "Shafi'i", "Hambali"] as const).map((madhhab) => {
                   const entries = result.fiqhTextResults.filter((t) => t.madhhab === madhhab);
                   if (entries.length === 0) return null;
+                  const madhhabNames: Record<string, string> = {
+                    Hanafi: "Imam Abu Hanifa",
+                    Maliki: "Imam Malik ibn Anas",
+                    "Shafi'i": "Imam Muhammad ibn Idris al-Shafi'i",
+                    Hambali: "Imam Ahmad ibn Hanbal"
+                  };
                   return (
                     <div key={madhhab}>
                       <div className={`flex items-center gap-2 mb-3 px-3 py-2 rounded-lg border ${madhhabBadge(madhhab)}`}>
                         <span className="font-semibold text-sm">{madhhab} Madhhab</span>
                         <span className="text-xs opacity-70">
-                          {madhhab === "Maliki" ? "— Imam Malik ibn Anas" : "— Imam al-Shafi'i"}
+                          — {madhhabNames[madhhab]}
                         </span>
                       </div>
                       <div className="space-y-3 mb-6">
