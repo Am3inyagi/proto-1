@@ -35,7 +35,7 @@ export default function PrototypeInterface() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ 
           query: query.trim(), 
-          sources: ["quran", "hadith", "ibn-baz", "ibn-uthaymeen", "al-muwatta", "al-mudawwana", "al-umm", "al-hidayah", "al-mughni"]
+          sources: ["quran", "hadith", "ibn-baz", "ibn-uthaymeen"]
         }),
       });
 
